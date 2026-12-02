@@ -26,7 +26,51 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="./css/app.css">
+  <style>
+/* ZAPGRAM PRO — Estilos & Papel de Parede */
+html, body {
+  height: 100%;
+  height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+.dark .zapgram-wallpaper {
+  background-color: #0b1118;
+  background-image:
+    radial-gradient(#1e293b 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%2300d2d3' fill-opacity='0.04' fill-rule='evenodd'%3E%3Cpath d='M11 11h2v2h-2zm20 20h2v2h-2zm-20 20h2v2h-2zm40-40h2v2h-2zm0 40h2v2h-2zM45 45l8-4-8-4v3H35v2h10v3zm-30 0l-4 8 8-4h-3v-10h-2v10h1zM65 15a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-50 45a4 4 0 1 1-8 0 4 4 0 0 1 8 0z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html:not(.dark) .zapgram-wallpaper {
+  background-color: #e4ecf2;
+  background-image:
+    radial-gradient(#cbd5e1 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%230284c7' fill-opacity='0.06' fill-rule='evenodd'%3E%3Cpath d='M11 11h2v2h-2zm20 20h2v2h-2zm-20 20h2v2h-2zm40-40h2v2h-2zm0 40h2v2h-2zM45 45l8-4-8-4v3H35v2h10v3zm-30 0l-4 8 8-4h-3v-10h-2v10h1zM65 15a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-50 45a4 4 0 1 1-8 0 4 4 0 0 1 8 0z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-enter {
+  animation: fadeInUp 0.16s ease-out;
+}
+
+  </style>
 </head>
 <body class="bg-slate-100 dark:bg-[#0c1017] text-gray-900 dark:text-slate-100 font-sans h-screen h-[100dvh] overflow-hidden select-none">
 
@@ -342,6 +386,2044 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// ---- js/config.js ----
+// ============================================================================
+// CONFIGURAÇÃO DO SUPABASE — ZAPGRAM PRO (FASE 2)
+// Você pode preencher as duas linhas abaixo antes de subir no GitHub Pages,
+// OU configurar direto na tela inicial do aplicativo no navegador!
+// ============================================================================
+
+const DEFAULT_SUPABASE_URL = 'https://sjoqotlwmbvuxzgpbimp.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_tjHU9IJNX5py6Q6UJUV6TA_B9WDaT_l';
+
+// Opcional: Servidor TURN gratuito (ex: metered.ca ou Cloudflare Calls) para chamadas 100% no 4G/5G
+const DEFAULT_TURN_CONFIG = {
+  urls: '',       // Ex: 'turn:a.relay.metered.ca:443'
+  username: '',
+  credential: ''
+};
+
+function getSupabaseConfig() {
+  const url = (DEFAULT_SUPABASE_URL || localStorage.getItem('zg_pro_supabase_url') || '').trim();
+  const anonKey = (DEFAULT_SUPABASE_ANON_KEY || localStorage.getItem('zg_pro_supabase_key') || '').trim();
+  return { url, anonKey, isConfigured: Boolean(url && anonKey && url.startsWith('https://')) };
+}
+
+function saveSupabaseConfig(url, anonKey) {
+  localStorage.setItem('zg_pro_supabase_url', url.trim());
+  localStorage.setItem('zg_pro_supabase_key', anonKey.trim());
+}
+
+function clearSupabaseConfig() {
+  localStorage.removeItem('zg_pro_supabase_url');
+  localStorage.removeItem('zg_pro_supabase_key');
+}
+
+function getIceServers() {
+  const servers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' }
+  ];
+  const turnUrl = (DEFAULT_TURN_CONFIG.urls || localStorage.getItem('zg_pro_turn_url') || '').trim();
+  const turnUser = (DEFAULT_TURN_CONFIG.username || localStorage.getItem('zg_pro_turn_user') || '').trim();
+  const turnCred = (DEFAULT_TURN_CONFIG.credential || localStorage.getItem('zg_pro_turn_cred') || '').trim();
+  if (turnUrl && turnUser && turnCred) {
+    servers.push({ urls: turnUrl, username: turnUser, credential: turnCred });
+  }
+  return servers;
+}
+
+// ---- js/utils.js ----
+// ============================================================================
+// UTILITÁRIOS DE SEGURANÇA, FORMATAÇÃO, SONS E NOTIFICAÇÕES — ZAPGRAM PRO
+// ============================================================================
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatMessageHtml(text) {
+  const safe = escapeHtml(text || '');
+  return safe
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function isSafeHttpOrBlobUrl(url) {
+  if (typeof url !== 'string' || !url) return false;
+  return /^https:\/\//i.test(url) || /^blob:/i.test(url) || /^data:(image|audio)\//i.test(url);
+}
+
+function formatTime(isoStr) {
+  if (!isoStr) return '';
+  try {
+    const d = new Date(isoStr);
+    return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function formatDayLabel(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  const now = new Date();
+  const isToday = d.toDateString() === now.toDateString();
+  if (isToday) return formatTime(isoStr);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}
+
+function formatBytes(bytes) {
+  if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+// ================= ÁUDIO & TOQUES (WEB AUDIO API) =================
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+window.addEventListener('click', () => getAudioCtx(), { passive: true });
+window.addEventListener('touchstart', () => getAudioCtx(), { passive: true });
+
+function playSound(type = 'sent') {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (type === 'sent') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(380, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (type === 'received') {
+      [523.25, 783.99].forEach((freq, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + i * 0.08);
+        g.gain.setValueAtTime(0.2, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(now + i * 0.08);
+        o.stop(now + i * 0.08 + 0.22);
+      });
+    } else if (type === 'dial') {
+      [440, 480].forEach((freq) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.setValueAtTime(0.07, now + 1.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.2);
+      });
+    } else if (type === 'ringtone') {
+      const notes = [
+        { f: 659.25, t: 0, d: 0.16 },
+        { f: 830.61, t: 0.20, d: 0.16 },
+        { f: 987.77, t: 0.40, d: 0.20 },
+        { f: 1318.51, t: 0.65, d: 0.35 },
+        { f: 987.77, t: 1.10, d: 0.16 },
+        { f: 1318.51, t: 1.32, d: 0.40 }
+      ];
+      notes.forEach((n) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.22, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d);
+      });
+    } else if (type === 'hangup') {
+      [0, 0.22, 0.44].forEach((delay) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(425, now + delay);
+        gain.gain.setValueAtTime(0.11, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + 0.18);
+      });
+    }
+  } catch {}
+}
+
+// ================= TOASTS & NOTIFICAÇÕES DO SISTEMA =================
+function showToast(title, body, type = 'info', onClick = null) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+
+  const colors = {
+    info: 'border-teal-500/50',
+    success: 'border-emerald-500/60',
+    error: 'border-rose-500/60'
+  };
+
+  const icons = { info: '🔔', success: '✅', error: '⚠️' };
+
+  const toast = document.createElement('div');
+  toast.className = `pointer-events-auto flex items-center gap-3 p-3.5 bg-white dark:bg-[#1e2633] border ${colors[type] || colors.info} rounded-2xl shadow-2xl transform -translate-y-2 opacity-0 transition-all duration-300 cursor-pointer`;
+  toast.innerHTML = `
+    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 text-white flex items-center justify-center text-base flex-shrink-0">
+      ${icons[type] || '🔔'}
+    </div>
+    <div class="flex-1 min-w-0">
+      <div class="text-xs font-extrabold text-teal-600 dark:text-teal-400 truncate">${escapeHtml(title)}</div>
+      <p class="text-xs text-gray-700 dark:text-gray-200 truncate mt-0.5">${escapeHtml(body)}</p>
+    </div>
+  `;
+
+  toast.addEventListener('click', () => {
+    if (onClick) onClick();
+    toast.remove();
+  });
+
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.remove('-translate-y-2', 'opacity-0'));
+  setTimeout(() => {
+    toast.classList.add('opacity-0', '-translate-y-2');
+    setTimeout(() => toast.remove(), 320);
+  }, 4200);
+}
+
+function notifyDesktop(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+    try {
+      new Notification(title, { body, icon: './icon-192.png' });
+    } catch {}
+  }
+}
+
+// ---- js/supabase-client.js ----
+// ============================================================================
+// CLIENTE OFICIAL SUPABASE V2 — ZAPGRAM PRO
+// ============================================================================
+
+
+let clientInstance = null;
+
+function getSupabase() {
+  if (clientInstance) return clientInstance;
+  const { url, anonKey, isConfigured } = getSupabaseConfig();
+  if (!isConfigured) return null;
+
+  clientInstance = createClient(url, anonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    },
+    realtime: {
+      params: { eventsPerSecond: 10 }
+    }
+  });
+  return clientInstance;
+}
+
+function resetSupabaseClient() {
+  clientInstance = null;
+}
+
+async function testSupabaseConnection(url, anonKey) {
+  const tempClient = createClient(url.trim(), anonKey.trim(), {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  const { error } = await tempClient.from('profiles').select('id').limit(1);
+  if (error) {
+    // Se a tabela ainda não foi criada, dá mensagem clara
+    if (error.message && error.message.includes('profiles')) {
+      return { ok: false, error: 'Conectou ao Supabase, mas o script supabase/schema.sql ainda não foi executado no SQL Editor.' };
+    }
+    // Se RLS retornou vazio ou acesso restrito para anon, significa que o banco existe!
+    if (error.code === '42501') {
+      return { ok: true };
+    }
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}
+
+// ---- js/auth.js ----
+// ============================================================================
+// AUTENTICAÇÃO REAL & PERFIS (SUPABASE AUTH) — ZAPGRAM PRO
+// ============================================================================
+
+async function getCurrentSession() {
+  const sb = getSupabase();
+  if (!sb) return null;
+  const { data } = await sb.auth.getSession();
+  return data?.session || null;
+}
+
+async function signInWithEmail(email, password) {
+  const sb = getSupabase();
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: email.trim(),
+    password
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function signUpWithEmail({ email, password, displayName, username, avatarEmoji }) {
+  const sb = getSupabase();
+  const cleanUser = username.toLowerCase().replace(/[^a-z0-9_]/g, '');
+  const { data, error } = await sb.auth.signUp({
+    email: email.trim(),
+    password,
+    options: {
+      data: {
+        display_name: displayName.trim(),
+        username: cleanUser,
+        avatar_emoji: avatarEmoji || '👤'
+      }
+    }
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function signOutUser() {
+  const sb = getSupabase();
+  if (!sb) return;
+  await sb.auth.signOut();
+}
+
+async function loadMyProfile(userId) {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function updateMyProfile(userId, updates) {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('profiles')
+    .update({ ...updates, last_seen_at: new Date().toISOString() })
+    .eq('id', userId)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function searchUsers(query, myUserId) {
+  const sb = getSupabase();
+  const q = query.trim().replace(/^@/, '');
+  let req = sb
+    .from('profiles')
+    .select('id, username, display_name, avatar_emoji, avatar_color, bio, last_seen_at')
+    .neq('id', myUserId)
+    .limit(20);
+
+  if (q) {
+    req = req.or(`username.ilike.%${q}%,display_name.ilike.%${q}%`);
+  }
+
+  const { data, error } = await req;
+  if (error) throw error;
+  return data || [];
+}
+
+// ---- js/media.js ----
+// ============================================================================
+// UPLOAD REAL DE FOTOS, ÁUDIOS E ARQUIVOS (SUPABASE STORAGE) — ZAPGRAM PRO
+// ============================================================================
+
+const BUCKET = 'zapgram-media';
+const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
+
+function sanitizeFilename(name) {
+  return String(name || 'arquivo')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .slice(0, 80);
+}
+
+async function compressImageFile(file, maxDim = 1080, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Falha ao ler imagem'));
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Arquivo de imagem inválido'));
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error('Falha ao comprimir imagem'))),
+          'image/jpeg',
+          quality
+        );
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadMediaBlob(userId, blob, fileName, contentType) {
+  if (blob.size > MAX_FILE_BYTES) {
+    throw new Error('Arquivo excede o limite de 15 MB.');
+  }
+
+  const sb = getSupabase();
+  const safeName = sanitizeFilename(fileName);
+  const path = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${safeName}`;
+
+  const { error } = await sb.storage.from(BUCKET).upload(path, blob, {
+    contentType: contentType || blob.type || 'application/octet-stream',
+    upsert: false
+  });
+  if (error) throw error;
+
+  const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+  return { url: data.publicUrl, path, fileName: safeName };
+}
+
+// ================= GRAVADOR DE VOZ NATIVO (MEDIARECORDER) =================
+class VoiceRecorder {
+  constructor() {
+    this.mediaRecorder = null;
+    this.chunks = [];
+    this.timerInterval = null;
+    this.seconds = 0;
+  }
+
+  get isRecording() {
+    return this.mediaRecorder && this.mediaRecorder.state === 'recording';
+  }
+
+  async start(onTick) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Seu navegador não suporta gravação de microfone.');
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    this.chunks = [];
+    this.seconds = 0;
+
+    let options = {};
+    if (typeof MediaRecorder !== 'undefined') {
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+        options = { mimeType: 'audio/webm;codecs=opus' };
+      } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+        options = { mimeType: 'audio/mp4' };
+      } else if (MediaRecorder.isTypeSupported('audio/webm')) {
+        options = { mimeType: 'audio/webm' };
+      }
+    }
+
+    this.mediaRecorder = new MediaRecorder(stream, options);
+    this.mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) this.chunks.push(e.data);
+    };
+    this.mediaRecorder.start(100);
+
+    clearInterval(this.timerInterval);
+    this.timerInterval = setInterval(() => {
+      this.seconds++;
+      const m = String(Math.floor(this.seconds / 60)).padStart(2, '0');
+      const s = String(this.seconds % 60).padStart(2, '0');
+      if (onTick) onTick(`${m}:${s}`);
+    }, 1000);
+  }
+
+  cancel() {
+    clearInterval(this.timerInterval);
+    if (this.mediaRecorder) {
+      if (this.mediaRecorder.state === 'recording') {
+        this.mediaRecorder.onstop = null;
+        this.mediaRecorder.stop();
+      }
+      this.mediaRecorder.stream?.getTracks().forEach((t) => t.stop());
+    }
+    this.mediaRecorder = null;
+    this.chunks = [];
+  }
+
+  stop() {
+    return new Promise((resolve, reject) => {
+      if (!this.isRecording) return reject(new Error('Não está gravando'));
+      clearInterval(this.timerInterval);
+      const duration = `${String(Math.floor(this.seconds / 60)).padStart(2, '0')}:${String(this.seconds % 60).padStart(2, '0')}`;
+      const mr = this.mediaRecorder;
+      mr.onstop = () => {
+        mr.stream?.getTracks().forEach((t) => t.stop());
+        const mime = mr.mimeType || 'audio/webm';
+        const ext = mime.includes('mp4') ? 'm4a' : 'webm';
+        const blob = new Blob(this.chunks, { type: mime });
+        this.chunks = [];
+        this.mediaRecorder = null;
+        resolve({ blob, mime, ext, duration });
+      };
+      mr.stop();
+    });
+  }
+}
+
+// ---- js/chat.js ----
+// ============================================================================
+// CONVERSAS, MENSAGENS OFFLINE & REALTIME (POSTGRESQL) — ZAPGRAM PRO
+// ============================================================================
+
+async function fetchMyConversations(myUserId) {
+  const sb = getSupabase();
+
+  // 1. Buscar conversas onde sou membro
+  const { data: memberships, error: memErr } = await sb
+    .from('conversation_members')
+    .select('conversation_id, last_read_at, role, conversations(id, type, name, avatar_emoji, updated_at)')
+    .eq('user_id', myUserId);
+
+  if (memErr) throw memErr;
+  if (!memberships || memberships.length === 0) return [];
+
+  const convIds = memberships.map((m) => m.conversation_id);
+
+  // 2. Buscar todos os membros dessas conversas com seus perfis
+  const { data: allMembers, error: allMemErr } = await sb
+    .from('conversation_members')
+    .select('conversation_id, user_id, profiles(id, username, display_name, avatar_emoji, avatar_color, last_seen_at)')
+    .in('conversation_id', convIds);
+
+  if (allMemErr) throw allMemErr;
+
+  // 3. Buscar últimas mensagens para preview + contagem aproximada de não lidas
+  const { data: recentMsgs, error: msgErr } = await sb
+    .from('messages')
+    .select('id, conversation_id, sender_id, content, msg_type, media_name, created_at')
+    .in('conversation_id', convIds)
+    .order('created_at', { ascending: false })
+    .limit(250);
+
+  if (msgErr) throw msgErr;
+
+  const membersByConv = new Map();
+  (allMembers || []).forEach((row) => {
+    if (!membersByConv.has(row.conversation_id)) membersByConv.set(row.conversation_id, []);
+    if (row.profiles) membersByConv.get(row.conversation_id).push(row.profiles);
+  });
+
+  const lastMsgByConv = new Map();
+  const unreadByConv = new Map();
+  const lastReadByConv = new Map(memberships.map((m) => [m.conversation_id, new Date(m.last_read_at || 0).getTime()]));
+
+  (recentMsgs || []).forEach((msg) => {
+    if (!lastMsgByConv.has(msg.conversation_id)) {
+      lastMsgByConv.set(msg.conversation_id, msg);
+    }
+    const readTs = lastReadByConv.get(msg.conversation_id) || 0;
+    const msgTs = new Date(msg.created_at).getTime();
+    if (msg.sender_id !== myUserId && msgTs > readTs) {
+      unreadByConv.set(msg.conversation_id, (unreadByConv.get(msg.conversation_id) || 0) + 1);
+    }
+  });
+
+  const list = memberships
+    .filter((m) => m.conversations)
+    .map((m) => {
+      const conv = m.conversations;
+      const members = membersByConv.get(conv.id) || [];
+      const otherPeer = conv.type === 'direct' ? members.find((p) => p.id !== myUserId) : null;
+
+      return {
+        id: conv.id,
+        type: conv.type,
+        name: conv.type === 'group' ? (conv.name || 'Grupo ZAPGRAM') : (otherPeer?.display_name || 'Contato'),
+        username: otherPeer?.username || null,
+        peerId: otherPeer?.id || null,
+        avatarEmoji: conv.type === 'group' ? (conv.avatar_emoji || '👨‍👩‍👧‍👦') : (otherPeer?.avatar_emoji || '👤'),
+        avatarColor: otherPeer?.avatar_color || 'from-teal-500 to-emerald-500',
+        members,
+        lastMessage: lastMsgByConv.get(conv.id) || null,
+        unread: unreadByConv.get(conv.id) || 0,
+        updatedAt: conv.updated_at
+      };
+    });
+
+  list.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  return list;
+}
+
+async function fetchMessages(conversationId, limit = 100) {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('messages')
+    .select('*, sender:profiles(id, display_name, username, avatar_emoji)')
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+async function sendMessageToDb({ conversationId, senderId, content = '', msgType = 'text', mediaUrl = null, mediaName = null, mediaDuration = null }) {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('messages')
+    .insert({
+      conversation_id: conversationId,
+      sender_id: senderId,
+      content,
+      msg_type: msgType,
+      media_url: mediaUrl,
+      media_name: mediaName,
+      media_duration: mediaDuration
+    })
+    .select('*, sender:profiles(id, display_name, username, avatar_emoji)')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function deleteMessageInDb(messageId) {
+  const sb = getSupabase();
+  const { error } = await sb.from('messages').delete().eq('id', messageId);
+  if (error) throw error;
+}
+
+async function markConversationRead(conversationId, userId) {
+  const sb = getSupabase();
+  await sb
+    .from('conversation_members')
+    .update({ last_read_at: new Date().toISOString() })
+    .eq('conversation_id', conversationId)
+    .eq('user_id', userId);
+}
+
+async function startDirectConversation(targetUserId) {
+  const sb = getSupabase();
+  const { data, error } = await sb.rpc('create_direct_conversation', { target_user_id: targetUserId });
+  if (error) throw error;
+  return data;
+}
+
+async function startGroupConversation(name, emoji, memberIds) {
+  const sb = getSupabase();
+  const { data, error } = await sb.rpc('create_group_conversation', {
+    group_name: name,
+    group_emoji: emoji || '👨‍👩‍👧‍👦',
+    member_ids: memberIds
+  });
+  if (error) throw error;
+  return data;
+}
+
+// ---- js/calls.js ----
+// ============================================================================
+// CHAMADAS DE VOZ AO VIVO (WEBRTC + SUPABASE REALTIME + STUN/TURN) — ZAPGRAM PRO
+// ============================================================================
+
+
+
+class CallManager {
+  constructor({ onCallLog }) {
+    this.onCallLog = onCallLog;
+    this.myProfile = null;
+    this.signalChannel = null;
+    this.peerConnection = null;
+    this.localStream = null;
+    this.pendingIce = [];
+
+    this.currentCallId = null;
+    this.currentConvId = null;
+    this.incomingCall = null;
+    this.seconds = 0;
+    this.timerInterval = null;
+    this.dialInterval = null;
+    this.ringInterval = null;
+    this.vibrateInterval = null;
+    this.timeoutHandle = null;
+  }
+
+  init(myProfile) {
+    this.myProfile = myProfile;
+    const sb = getSupabase();
+    if (!sb) return;
+
+    if (this.signalChannel) {
+      sb.removeChannel(this.signalChannel);
+    }
+
+    // Canal autenticado exclusivo para sinalização de chamadas dos usuários logados
+    this.signalChannel = sb.channel('zapgram_calls_global', {
+      config: { broadcast: { self: false } }
+    });
+
+    this.signalChannel
+      .on('broadcast', { event: 'call_signal' }, ({ payload }) => {
+        this._handleSignal(payload);
+      })
+      .subscribe();
+  }
+
+  destroy() {
+    this._cleanupMedia();
+    const sb = getSupabase();
+    if (sb && this.signalChannel) {
+      sb.removeChannel(this.signalChannel);
+      this.signalChannel = null;
+    }
+  }
+
+  _sendSignal(payload) {
+    if (!this.signalChannel) return;
+    this.signalChannel.send({
+      type: 'broadcast',
+      event: 'call_signal',
+      payload: {
+        ...payload,
+        senderId: this.myProfile?.id,
+        timestamp: Date.now()
+      }
+    });
+  }
+
+  startCall(conversation) {
+    if (!this.myProfile || !conversation || !conversation.peerId) {
+      showToast('Chamada de Voz', 'Abra uma conversa direta 1-a-1 para ligar.', 'info');
+      return;
+    }
+
+    this.currentCallId = 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    this.currentConvId = conversation.id;
+    this.targetUserId = conversation.peerId;
+    this.seconds = 0;
+
+    this._showActiveCallModal(conversation.name, conversation.avatarEmoji || '👤', 'Chamando celular...');
+
+    playSound('dial');
+    clearInterval(this.dialInterval);
+    this.dialInterval = setInterval(() => playSound('dial'), 3200);
+
+    this._sendSignal({
+      type: 'CALL_REQUEST',
+      callId: this.currentCallId,
+      conversationId: conversation.id,
+      targetUserId: conversation.peerId,
+      callerName: this.myProfile.display_name,
+      callerAvatar: this.myProfile.avatar_emoji || '👤'
+    });
+
+    clearTimeout(this.timeoutHandle);
+    this.timeoutHandle = setTimeout(() => {
+      if (this.seconds === 0 && this.currentCallId) {
+        this.endCall('📵 Chamada de Voz Não Atendida');
+      }
+    }, 45000);
+  }
+
+  async acceptIncomingCall() {
+    if (!this.incomingCall) return;
+    const call = this.incomingCall;
+    this._stopRinging();
+    clearTimeout(this.timeoutHandle);
+
+    document.getElementById('modal-incoming-call')?.classList.add('hidden');
+    this._showActiveCallModal(call.callerName, call.callerAvatar, 'Conectando áudio...');
+    this._startTimer();
+
+    await this._setupPeerConnection(false);
+
+    this._sendSignal({
+      type: 'CALL_ACCEPT',
+      callId: this.currentCallId,
+      targetUserId: call.senderId
+    });
+  }
+
+  rejectIncomingCall() {
+    if (!this.incomingCall) return;
+    const call = this.incomingCall;
+    this._stopRinging();
+    clearTimeout(this.timeoutHandle);
+    document.getElementById('modal-incoming-call')?.classList.add('hidden');
+
+    this._sendSignal({
+      type: 'CALL_REJECT',
+      callId: this.currentCallId,
+      targetUserId: call.senderId
+    });
+
+    this.incomingCall = null;
+    this.currentCallId = null;
+    this._cleanupMedia();
+  }
+
+  endCall(customLogText = null) {
+    clearInterval(this.dialInterval);
+    clearInterval(this.timerInterval);
+    clearTimeout(this.timeoutHandle);
+    this._stopRinging();
+
+    document.getElementById('modal-voice-call')?.classList.add('hidden');
+    document.getElementById('modal-incoming-call')?.classList.add('hidden');
+    playSound('hangup');
+
+    if (this.currentCallId && this.targetUserId) {
+      this._sendSignal({
+        type: 'CALL_END',
+        callId: this.currentCallId,
+        targetUserId: this.targetUserId
+      });
+    }
+
+    if (this.currentConvId && this.onCallLog) {
+      if (customLogText) {
+        this.onCallLog(this.currentConvId, customLogText);
+      } else if (this.seconds > 0) {
+        const m = String(Math.floor(this.seconds / 60)).padStart(2, '0');
+        const s = String(this.seconds % 60).padStart(2, '0');
+        this.onCallLog(this.currentConvId, `📞 Chamada de Voz Finalizada • Duração: ${m}:${s}`);
+      }
+    }
+
+    this.seconds = 0;
+    this.currentCallId = null;
+    this.currentConvId = null;
+    this.targetUserId = null;
+    this.incomingCall = null;
+    this._cleanupMedia();
+  }
+
+  toggleMute(btn) {
+    const track = this.localStream?.getAudioTracks?.()[0];
+    let muted = false;
+    if (track) {
+      track.enabled = !track.enabled;
+      muted = !track.enabled;
+    } else {
+      muted = !btn.classList.contains('bg-rose-500');
+    }
+    btn.classList.toggle('bg-rose-500', muted);
+    btn.querySelector('.mute-icon').textContent = muted ? '🔇' : '🎤';
+    btn.querySelector('.mute-label').textContent = muted ? 'Mutado' : 'Mudo';
+  }
+
+  async _handleSignal(data) {
+    if (!data || !this.myProfile) return;
+    if (data.senderId === this.myProfile.id) return;
+    if (data.targetUserId && data.targetUserId !== this.myProfile.id) return;
+
+    switch (data.type) {
+      case 'CALL_REQUEST':
+        if (this.currentCallId) return;
+        this.incomingCall = data;
+        this.currentCallId = data.callId;
+        this.currentConvId = data.conversationId;
+        this.targetUserId = data.senderId;
+
+        document.getElementById('incoming-caller-name').textContent = data.callerName || 'Contato';
+        document.getElementById('incoming-caller-avatar').textContent = data.callerAvatar || '👤';
+        document.getElementById('modal-incoming-call')?.classList.remove('hidden');
+
+        playSound('ringtone');
+        clearInterval(this.ringInterval);
+        this.ringInterval = setInterval(() => playSound('ringtone'), 2600);
+        if (navigator.vibrate) {
+          try { navigator.vibrate([400, 200, 400, 200, 600]); } catch {}
+          clearInterval(this.vibrateInterval);
+          this.vibrateInterval = setInterval(() => {
+            try { navigator.vibrate([400, 200, 400, 200, 600]); } catch {}
+          }, 2600);
+        }
+
+        clearTimeout(this.timeoutHandle);
+        this.timeoutHandle = setTimeout(() => {
+          this._stopRinging();
+          document.getElementById('modal-incoming-call')?.classList.add('hidden');
+          this.incomingCall = null;
+          this.currentCallId = null;
+        }, 45000);
+        break;
+
+      case 'CALL_ACCEPT':
+        if (data.callId !== this.currentCallId) return;
+        clearInterval(this.dialInterval);
+        clearTimeout(this.timeoutHandle);
+        playSound('received');
+        this._startTimer();
+        await this._setupPeerConnection(true);
+        break;
+
+      case 'CALL_REJECT':
+        if (data.callId !== this.currentCallId) return;
+        clearInterval(this.dialInterval);
+        clearTimeout(this.timeoutHandle);
+        playSound('hangup');
+        const statusEl = document.getElementById('call-status-label');
+        if (statusEl) statusEl.innerHTML = '<span class="text-rose-400 font-bold">📵 Chamada Recusada</span>';
+        setTimeout(() => {
+          this.endCall('📵 Chamada de Voz Recusada');
+        }, 1400);
+        break;
+
+      case 'CALL_END':
+        if (data.callId !== this.currentCallId) return;
+        clearInterval(this.dialInterval);
+        clearInterval(this.timerInterval);
+        clearTimeout(this.timeoutHandle);
+        this._stopRinging();
+        document.getElementById('modal-voice-call')?.classList.add('hidden');
+        document.getElementById('modal-incoming-call')?.classList.add('hidden');
+        playSound('hangup');
+        this.seconds = 0;
+        this.currentCallId = null;
+        this.incomingCall = null;
+        this._cleanupMedia();
+        break;
+
+      case 'CALL_OFFER':
+        if (data.callId !== this.currentCallId) return;
+        if (!this.peerConnection) await this._setupPeerConnection(false);
+        await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+        await this._flushPendingIce();
+        const answer = await this.peerConnection.createAnswer();
+        await this.peerConnection.setLocalDescription(answer);
+        this._sendSignal({
+          type: 'CALL_ANSWER',
+          callId: this.currentCallId,
+          targetUserId: data.senderId,
+          answer
+        });
+        break;
+
+      case 'CALL_ANSWER':
+        if (data.callId !== this.currentCallId || !this.peerConnection) return;
+        await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+        await this._flushPendingIce();
+        break;
+
+      case 'CALL_ICE':
+        if (data.callId !== this.currentCallId || !data.candidate) return;
+        if (this.peerConnection && this.peerConnection.remoteDescription?.type) {
+          await this.peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(() => {});
+        } else {
+          this.pendingIce.push(data.candidate);
+        }
+        break;
+    }
+  }
+
+  async _setupPeerConnection(isInitiator) {
+    this._cleanupMedia();
+    this.pendingIce = [];
+    this.peerConnection = new RTCPeerConnection({ iceServers: getIceServers() });
+
+    this.peerConnection.ontrack = (event) => {
+      let audioEl = document.getElementById('zg-remote-audio');
+      if (!audioEl) {
+        audioEl = document.createElement('audio');
+        audioEl.id = 'zg-remote-audio';
+        audioEl.autoplay = true;
+        document.body.appendChild(audioEl);
+      }
+      if (event.streams && event.streams[0]) {
+        audioEl.srcObject = event.streams[0];
+        audioEl.play().catch(() => {});
+      }
+    };
+
+    this.peerConnection.onicecandidate = (event) => {
+      if (event.candidate && this.currentCallId && this.targetUserId) {
+        this._sendSignal({
+          type: 'CALL_ICE',
+          callId: this.currentCallId,
+          targetUserId: this.targetUserId,
+          candidate: event.candidate
+        });
+      }
+    };
+
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        this.localStream.getTracks().forEach((t) => this.peerConnection.addTrack(t, this.localStream));
+      } catch (e) {
+        showToast('Microfone', 'Permita o microfone no navegador para conversar na chamada.', 'error');
+      }
+    }
+
+    if (isInitiator) {
+      const offer = await this.peerConnection.createOffer();
+      await this.peerConnection.setLocalDescription(offer);
+      this._sendSignal({
+        type: 'CALL_OFFER',
+        callId: this.currentCallId,
+        targetUserId: this.targetUserId,
+        offer
+      });
+    }
+  }
+
+  async _flushPendingIce() {
+    if (!this.peerConnection?.remoteDescription) return;
+    while (this.pendingIce.length > 0) {
+      const c = this.pendingIce.shift();
+      await this.peerConnection.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+    }
+  }
+
+  _showActiveCallModal(name, avatar, statusText) {
+    document.getElementById('call-contact-name').textContent = name;
+    document.getElementById('call-contact-avatar').textContent = avatar;
+    document.getElementById('call-status-label').innerHTML =
+      `<span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span><span>${statusText}</span>`;
+    document.getElementById('modal-voice-call')?.classList.remove('hidden');
+  }
+
+  _startTimer() {
+    clearInterval(this.timerInterval);
+    this.seconds = 0;
+    const el = document.getElementById('call-status-label');
+    if (el) el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-400 font-bold">Conectado • 00:00</span>';
+    this.timerInterval = setInterval(() => {
+      this.seconds++;
+      const m = String(Math.floor(this.seconds / 60)).padStart(2, '0');
+      const s = String(this.seconds % 60).padStart(2, '0');
+      if (el) el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-400 font-bold">Conectado • ${m}:${s}</span>`;
+    }, 1000);
+  }
+
+  _stopRinging() {
+    clearInterval(this.ringInterval);
+    clearInterval(this.vibrateInterval);
+    this.ringInterval = null;
+    this.vibrateInterval = null;
+  }
+
+  _cleanupMedia() {
+    if (this.localStream) {
+      this.localStream.getTracks().forEach((t) => t.stop());
+      this.localStream = null;
+    }
+    if (this.peerConnection) {
+      try { this.peerConnection.close(); } catch {}
+      this.peerConnection = null;
+    }
+    const el = document.getElementById('zg-remote-audio');
+    if (el) el.srcObject = null;
+  }
+}
+
+// ---- js/app.js ----
+// ============================================================================
+// ZAPGRAM PRO (FASE 2) — CONTROLADOR PRINCIPAL DA APLICAÇÃO
+// ============================================================================
+
+
+
+
+
+
+
+// ================= ESTADO DA APLICAÇÃO =================
+const state = {
+  session: null,
+  profile: null,
+  conversations: [],
+  activeConvId: null,
+  messages: [],
+  onlineUsers: new Set(),
+  typingPeers: new Map(), // convId -> name
+  realtimeChannel: null,
+  presenceChannel: null,
+  typingChannel: null,
+  typingTimeout: null,
+  searchQuery: '',
+  isDark: localStorage.getItem('zg_pro_theme') !== 'light',
+  deferredPwaPrompt: null
+};
+
+const voiceRecorder = new VoiceRecorder();
+const callManager = new CallManager({
+  onCallLog: async (convId, text) => {
+    if (!state.profile) return;
+    try {
+      await sendMessageToDb({
+        conversationId: convId,
+        senderId: state.profile.id,
+        content: text,
+        msgType: 'call'
+      });
+    } catch {}
+  }
+});
+
+// ================= TEMA & PWA =================
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', state.isDark);
+  localStorage.setItem('zg_pro_theme', state.isDark ? 'dark' : 'light');
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = state.isDark ? '🌙' : '☀️';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  state.deferredPwaPrompt = e;
+  document.getElementById('btn-pwa-install')?.classList.remove('hidden');
+});
+
+function registerPwa() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+// ================= NAVEGAÇÃO ENTRE TELAS =================
+function showScreen(name) {
+  ['screen-setup', 'screen-auth', 'screen-app'].forEach((id) => {
+    document.getElementById(id)?.classList.toggle('hidden', id !== name);
+  });
+}
+
+// ================= INICIALIZAÇÃO =================
+async function boot() {
+  applyTheme();
+  registerPwa();
+  bindDomEvents();
+
+  // Permite importar config via link de convite (?sb_url=...&sb_key=...)
+  const params = new URLSearchParams(window.location.search);
+  const urlParam = params.get('sb_url');
+  const keyParam = params.get('sb_key');
+  if (urlParam && keyParam && urlParam.startsWith('https://')) {
+    saveSupabaseConfig(urlParam, keyParam);
+    if (window.history?.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+
+  const cfg = getSupabaseConfig();
+  if (!cfg.isConfigured) {
+    showScreen('screen-setup');
+    return;
+  }
+
+  const session = await getCurrentSession();
+  if (!session) {
+    showScreen('screen-auth');
+    return;
+  }
+
+  await enterApp(session);
+}
+
+async function enterApp(session) {
+  try {
+    state.session = session;
+    state.profile = await loadMyProfile(session.user.id);
+    showScreen('screen-app');
+    renderMyProfileUI();
+    await reloadConversations();
+    setupRealtimeSubscriptions();
+    callManager.init(state.profile);
+  } catch (err) {
+    console.error('Erro ao iniciar app:', err);
+    showToast('Erro de Conexão', err.message || 'Verifique se executou o schema.sql no Supabase.', 'error');
+    showScreen('screen-auth');
+  }
+}
+
+// ================= PERFIL DO USUÁRIO =================
+function renderMyProfileUI() {
+  if (!state.profile) return;
+  document.getElementById('my-avatar').textContent = state.profile.avatar_emoji || '👤';
+  document.getElementById('my-name').textContent = state.profile.display_name;
+  document.getElementById('my-username').textContent = '@' + state.profile.username;
+}
+
+// ================= CONVERSAS & MENSAGENS =================
+async function reloadConversations(selectId = null) {
+  if (!state.profile) return;
+  state.conversations = await fetchMyConversations(state.profile.id);
+  renderConversationList();
+
+  if (selectId) {
+    await openConversation(selectId);
+  } else if (state.activeConvId) {
+    const stillExists = state.conversations.some((c) => c.id === state.activeConvId);
+    if (stillExists) {
+      updateActiveHeader();
+    } else {
+      state.activeConvId = null;
+      renderEmptyChat();
+    }
+  }
+}
+
+function renderConversationList() {
+  const container = document.getElementById('chat-list');
+  if (!container) return;
+
+  const q = state.searchQuery.trim().toLowerCase();
+  const filtered = state.conversations.filter((c) => {
+    if (!q) return true;
+    return c.name.toLowerCase().includes(q) || (c.username && c.username.toLowerCase().includes(q));
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="p-8 text-center space-y-3">
+        <div class="text-4xl">💬</div>
+        <p class="text-sm text-gray-500 dark:text-slate-400">
+          ${q ? 'Nenhuma conversa encontrada.' : 'Nenhuma conversa ainda. Toque em <strong>+ Nova Conversa</strong> para buscar alguém pelo @usuario!'}
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map((conv) => {
+    const isActive = conv.id === state.activeConvId;
+    const isOnline = conv.peerId && state.onlineUsers.has(conv.peerId);
+    const last = conv.lastMessage;
+    let preview = 'Toque para iniciar a conversa';
+    if (last) {
+      const prefix = last.sender_id === state.profile.id ? 'Você: ' : '';
+      if (last.msg_type === 'image') preview = prefix + '📷 Foto';
+      else if (last.msg_type === 'audio') preview = prefix + '🎙️ Áudio';
+      else if (last.msg_type === 'file') preview = prefix + '📎 ' + (last.media_name || 'Arquivo');
+      else preview = prefix + (last.content || '');
+    }
+
+    const typingName = state.typingPeers.get(conv.id);
+    if (typingName) {
+      preview = 'digitando...';
+    }
+
+    return `
+      <div data-conv-id="${escapeHtml(conv.id)}" class="conv-item p-3 flex items-center gap-3 cursor-pointer transition ${
+        isActive
+          ? 'bg-teal-50 dark:bg-teal-500/15 border-l-4 border-teal-500'
+          : 'hover:bg-gray-100 dark:hover:bg-white/5 border-l-4 border-transparent'
+      }">
+        <div class="relative flex-shrink-0">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-tr ${escapeHtml(conv.avatarColor)} flex items-center justify-center text-xl text-white shadow">
+            ${escapeHtml(conv.avatarEmoji)}
+          </div>
+          ${isOnline ? '<span class="w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-[#161b24] rounded-full absolute bottom-0 right-0"></span>' : ''}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-gray-900 dark:text-white truncate">${escapeHtml(conv.name)}</h3>
+            <span class="text-[11px] text-gray-400 flex-shrink-0">${last ? escapeHtml(formatDayLabel(last.created_at)) : ''}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-0.5">
+            <p class="text-xs truncate ${typingName ? 'text-emerald-500 font-bold' : 'text-gray-500 dark:text-slate-400'}">${escapeHtml(preview)}</p>
+            ${conv.unread > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-black font-black text-[10px] flex-shrink-0">${conv.unread}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.conv-item').forEach((el) => {
+    el.addEventListener('click', () => openConversation(el.dataset.convId));
+  });
+}
+
+async function openConversation(convId) {
+  state.activeConvId = convId;
+  const conv = state.conversations.find((c) => c.id === convId);
+  if (!conv) return;
+
+  conv.unread = 0;
+  document.getElementById('empty-state')?.classList.add('hidden');
+  document.getElementById('active-chat-panel')?.classList.remove('hidden');
+
+  // Mobile: esconder sidebar e mostrar chat
+  if (window.innerWidth < 768) {
+    document.getElementById('sidebar')?.classList.add('hidden');
+    document.getElementById('chat-pane')?.classList.remove('hidden');
+    document.getElementById('chat-pane')?.classList.add('flex');
+  }
+
+  updateActiveHeader();
+  renderConversationList();
+
+  const container = document.getElementById('messages-container');
+  container.innerHTML = '<div class="text-center text-xs text-gray-400 py-8">Carregando histórico do banco de dados...</div>';
+
+  try {
+    state.messages = await fetchMessages(convId);
+    renderMessages();
+    markConversationRead(convId, state.profile.id).catch(() => {});
+  } catch (err) {
+    showToast('Erro ao carregar mensagens', err.message, 'error');
+  }
+}
+
+function renderEmptyChat() {
+  document.getElementById('empty-state')?.classList.remove('hidden');
+  document.getElementById('active-chat-panel')?.classList.add('hidden');
+}
+
+function updateActiveHeader() {
+  const conv = state.conversations.find((c) => c.id === state.activeConvId);
+  if (!conv) return;
+
+  document.getElementById('active-avatar').textContent = conv.avatarEmoji || '👤';
+  document.getElementById('active-name').textContent = conv.name;
+
+  const typingName = state.typingPeers.get(conv.id);
+  const isOnline = conv.peerId && state.onlineUsers.has(conv.peerId);
+  let statusText = '';
+  if (typingName) {
+    statusText = `${typingName} está digitando...`;
+  } else if (conv.type === 'group') {
+    statusText = `${conv.members.length} participantes • banco sincronizado`;
+  } else if (isOnline) {
+    statusText = 'online agora • @' + (conv.username || '');
+  } else {
+    statusText = 'offline (recebe quando entrar) • @' + (conv.username || '');
+  }
+
+  const statusEl = document.getElementById('active-status');
+  statusEl.textContent = statusText;
+  statusEl.className = `text-xs font-medium truncate ${typingName || isOnline ? 'text-emerald-500' : 'text-gray-500 dark:text-slate-400'}`;
+
+  // Botão de chamada só para conversa direta 1-a-1
+  document.getElementById('btn-start-call')?.classList.toggle('hidden', conv.type !== 'direct');
+}
+
+function renderMessages() {
+  const container = document.getElementById('messages-container');
+  if (!container) return;
+
+  const conv = state.conversations.find((c) => c.id === state.activeConvId);
+  if (state.messages.length === 0) {
+    container.innerHTML = `
+      <div class="my-auto text-center py-12 px-4">
+        <div class="inline-block px-4 py-2 rounded-2xl bg-white/80 dark:bg-[#1a2332]/90 text-xs text-gray-500 dark:text-slate-300 border border-gray-200 dark:border-white/10 shadow">
+          🔒 Conversa privada salva no PostgreSQL. Envie um oi para começar!
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = state.messages.map((msg) => {
+    const isMe = msg.sender_id === state.profile.id;
+    const senderName = msg.sender?.display_name || 'Usuário';
+    const timeStr = formatTime(msg.created_at);
+    const showSender = !isMe && conv?.type === 'group';
+
+    const bubbleClass = isMe
+      ? 'bg-gradient-to-r from-[#0284c7] via-[#229ED9] to-[#10b981] text-white rounded-br-sm'
+      : 'bg-white dark:bg-[#1e293b] text-gray-900 dark:text-slate-100 rounded-bl-sm border border-gray-200/70 dark:border-white/5';
+
+    let bodyHtml = '';
+    if (msg.msg_type === 'image' && isSafeHttpOrBlobUrl(msg.media_url)) {
+      bodyHtml = `
+        <div class="overflow-hidden rounded-xl cursor-pointer mb-1" data-lightbox-url="${escapeHtml(msg.media_url)}">
+          <img src="${escapeHtml(msg.media_url)}" alt="Foto" class="max-h-80 w-auto rounded-xl object-cover" loading="lazy">
+        </div>
+        ${msg.content ? `<div class="text-sm px-1">${formatMessageHtml(msg.content)}</div>` : ''}
+      `;
+    } else if (msg.msg_type === 'audio' && isSafeHttpOrBlobUrl(msg.media_url)) {
+      bodyHtml = `
+        <div class="flex items-center gap-2 min-w-[220px]">
+          <audio controls preload="metadata" src="${escapeHtml(msg.media_url)}" class="h-9 w-full max-w-[260px]"></audio>
+        </div>
+        ${msg.media_duration ? `<div class="text-[10px] opacity-80 mt-0.5">🎙️ Áudio • ${escapeHtml(msg.media_duration)}</div>` : ''}
+      `;
+    } else if (msg.msg_type === 'file' && isSafeHttpOrBlobUrl(msg.media_url)) {
+      bodyHtml = `
+        <a href="${escapeHtml(msg.media_url)}" target="_blank" rel="noopener noreferrer" download class="flex items-center gap-3 p-2.5 rounded-xl bg-black/15 hover:bg-black/25 transition">
+          <span class="text-2xl">📄</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate">${escapeHtml(msg.media_name || 'Arquivo anexo')}</div>
+            <div class="text-[10px] opacity-80">${escapeHtml(msg.content || 'Toque para baixar')}</div>
+          </div>
+          <span class="text-sm">⬇️</span>
+        </a>
+      `;
+    } else if (msg.msg_type === 'call') {
+      bodyHtml = `<div class="text-xs font-bold flex items-center gap-1.5">${formatMessageHtml(msg.content)}</div>`;
+    } else {
+      bodyHtml = `<div class="text-sm leading-relaxed whitespace-pre-line">${formatMessageHtml(msg.content)}</div>`;
+    }
+
+    return `
+      <div class="flex ${isMe ? 'justify-end' : 'justify-start'} msg-enter group">
+        <div class="max-w-[82%] md:max-w-[64%] rounded-2xl px-3.5 py-2 shadow-sm relative break-words ${bubbleClass}">
+          ${showSender ? `<div class="text-[11px] font-bold text-teal-500 dark:text-teal-400 mb-0.5">${escapeHtml(senderName)}</div>` : ''}
+          ${bodyHtml}
+          <div class="flex items-center justify-end gap-1.5 text-[10px] ${isMe ? 'text-white/85' : 'text-gray-400'} font-mono mt-1">
+            ${isMe ? `<button data-delete-msg="${escapeHtml(msg.id)}" class="opacity-0 group-hover:opacity-100 hover:text-rose-200 transition mr-1" title="Apagar mensagem">🗑️</button>` : ''}
+            <span>${escapeHtml(timeStr)}</span>
+            ${isMe ? '<span class="text-emerald-200 font-bold">✓✓</span>' : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('[data-lightbox-url]').forEach((el) => {
+    el.addEventListener('click', () => {
+      document.getElementById('lightbox-img').src = el.dataset.lightboxUrl;
+      document.getElementById('modal-lightbox')?.classList.remove('hidden');
+    });
+  });
+
+  container.querySelectorAll('[data-delete-msg]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Apagar esta mensagem para todos?')) return;
+      try {
+        await deleteMessageInDb(btn.dataset.deleteMsg);
+        state.messages = state.messages.filter((m) => m.id !== btn.dataset.deleteMsg);
+        renderMessages();
+      } catch (err) {
+        showToast('Erro', err.message, 'error');
+      }
+    });
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+// ================= REALTIME (MENSAGENS + PRESENÇA ONLINE + DIGITANDO) =================
+function setupRealtimeSubscriptions() {
+  const sb = getSupabase();
+  if (!sb || !state.profile) return;
+
+  teardownRealtime();
+
+  // 1. Mensagens em tempo real (INSERT e DELETE)
+  state.realtimeChannel = sb
+    .channel('zg_pro_messages_rt')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async (payload) => {
+      const row = payload.new;
+      if (!row) return;
+
+      const isMyMsg = row.sender_id === state.profile.id;
+      let conv = state.conversations.find((c) => c.id === row.conversation_id);
+      if (!conv) {
+        // Nova conversa recebida de alguém! Recarrega lista do banco
+        await reloadConversations();
+        conv = state.conversations.find((c) => c.id === row.conversation_id);
+      }
+      if (!conv) return;
+
+      conv.lastMessage = row;
+      conv.updatedAt = row.created_at;
+      state.conversations.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+      if (state.activeConvId === row.conversation_id) {
+        if (!state.messages.some((m) => m.id === row.id)) {
+          const sender = conv.members.find((m) => m.id === row.sender_id) || state.profile;
+          state.messages.push({ ...row, sender });
+          renderMessages();
+        }
+        if (!isMyMsg) {
+          playSound('received');
+          markConversationRead(row.conversation_id, state.profile.id).catch(() => {});
+        }
+      } else if (!isMyMsg) {
+        conv.unread = (conv.unread || 0) + 1;
+        playSound('received');
+        if (navigator.vibrate) try { navigator.vibrate([100, 50, 100]); } catch {}
+        const preview = row.msg_type === 'image' ? '📷 Enviou uma foto'
+          : row.msg_type === 'audio' ? '🎙️ Enviou um áudio'
+          : row.msg_type === 'file' ? '📎 Enviou um arquivo'
+          : row.content;
+        showToast(conv.name, preview, 'info', () => openConversation(conv.id));
+        notifyDesktop(`ZAPGRAM • ${conv.name}`, preview);
+      }
+
+      renderConversationList();
+    })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, (payload) => {
+      const oldId = payload.old?.id;
+      if (!oldId) return;
+      state.messages = state.messages.filter((m) => m.id !== oldId);
+      renderMessages();
+    })
+    .subscribe();
+
+  // 2. Presença Online Global
+  state.presenceChannel = sb.channel('zg_pro_presence', {
+    config: { presence: { key: state.profile.id } }
+  });
+
+  state.presenceChannel
+    .on('presence', { event: 'sync' }, () => {
+      const pres = state.presenceChannel.presenceState();
+      state.onlineUsers = new Set(Object.keys(pres));
+      renderConversationList();
+      updateActiveHeader();
+    })
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await state.presenceChannel.track({
+          user_id: state.profile.id,
+          name: state.profile.display_name,
+          online_at: new Date().toISOString()
+        });
+      }
+    });
+
+  // 3. Indicador de "Digitando..."
+  state.typingChannel = sb
+    .channel('zg_pro_typing', { config: { broadcast: { self: false } } })
+    .on('broadcast', { event: 'typing' }, ({ payload }) => {
+      if (!payload || payload.userId === state.profile.id) return;
+      if (payload.isTyping) {
+        state.typingPeers.set(payload.conversationId, payload.name || 'Alguém');
+      } else {
+        state.typingPeers.delete(payload.conversationId);
+      }
+      renderConversationList();
+      updateActiveHeader();
+    })
+    .subscribe();
+}
+
+function teardownRealtime() {
+  const sb = getSupabase();
+  if (!sb) return;
+  [state.realtimeChannel, state.presenceChannel, state.typingChannel].forEach((ch) => {
+    if (ch) sb.removeChannel(ch);
+  });
+  state.realtimeChannel = null;
+  state.presenceChannel = null;
+  state.typingChannel = null;
+}
+
+function emitTyping(isTyping) {
+  if (!state.typingChannel || !state.activeConvId || !state.profile) return;
+  state.typingChannel.send({
+    type: 'broadcast',
+    event: 'typing',
+    payload: {
+      conversationId: state.activeConvId,
+      userId: state.profile.id,
+      name: state.profile.display_name,
+      isTyping
+    }
+  });
+}
+
+// ================= ENVIO DE TEXTO, FOTO, ÁUDIO E ARQUIVO REAL =================
+async function handleSendText() {
+  const input = document.getElementById('message-input');
+  const text = (input?.value || '').trim();
+  if (!text || !state.activeConvId || !state.profile) return;
+
+  input.value = '';
+  emitTyping(false);
+
+  try {
+    const saved = await sendMessageToDb({
+      conversationId: state.activeConvId,
+      senderId: state.profile.id,
+      content: text,
+      msgType: 'text'
+    });
+    if (!state.messages.some((m) => m.id === saved.id)) {
+      state.messages.push(saved);
+      renderMessages();
+    }
+    playSound('sent');
+  } catch (err) {
+    showToast('Erro ao enviar', err.message, 'error');
+    input.value = text;
+  }
+}
+
+async function handleImagePicked(file) {
+  if (!file || !state.activeConvId || !state.profile) return;
+  try {
+    showToast('Enviando foto...', 'Comprimindo e enviando para a nuvem', 'info');
+    const blob = await compressImageFile(file);
+    const uploaded = await uploadMediaBlob(state.profile.id, blob, file.name.replace(/\.[^.]+$/, '') + '.jpg', 'image/jpeg');
+    const saved = await sendMessageToDb({
+      conversationId: state.activeConvId,
+      senderId: state.profile.id,
+      content: '',
+      msgType: 'image',
+      mediaUrl: uploaded.url,
+      mediaName: uploaded.fileName
+    });
+    if (!state.messages.some((m) => m.id === saved.id)) {
+      state.messages.push(saved);
+      renderMessages();
+    }
+    playSound('sent');
+  } catch (err) {
+    showToast('Erro no envio da foto', err.message, 'error');
+  }
+}
+
+async function handleFilePicked(file) {
+  if (!file || !state.activeConvId || !state.profile) return;
+  try {
+    showToast('Enviando arquivo...', `${file.name} (${formatBytes(file.size)})`, 'info');
+    const uploaded = await uploadMediaBlob(state.profile.id, file, file.name, file.type);
+    const saved = await sendMessageToDb({
+      conversationId: state.activeConvId,
+      senderId: state.profile.id,
+      content: formatBytes(file.size),
+      msgType: 'file',
+      mediaUrl: uploaded.url,
+      mediaName: file.name
+    });
+    if (!state.messages.some((m) => m.id === saved.id)) {
+      state.messages.push(saved);
+      renderMessages();
+    }
+    playSound('sent');
+  } catch (err) {
+    showToast('Erro no envio do arquivo', err.message, 'error');
+  }
+}
+
+async function handleToggleVoiceRecording() {
+  if (!state.activeConvId || !state.profile) return;
+  const bar = document.getElementById('recording-bar');
+  const timer = document.getElementById('recording-timer');
+  const btn = document.getElementById('btn-mic');
+
+  if (voiceRecorder.isRecording) {
+    try {
+      const { blob, mime, ext, duration } = await voiceRecorder.stop();
+      bar?.classList.add('hidden');
+      btn?.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
+
+      showToast('Enviando áudio...', `Duração ${duration}`, 'info');
+      const uploaded = await uploadMediaBlob(state.profile.id, blob, `voz.${ext}`, mime);
+      const saved = await sendMessageToDb({
+        conversationId: state.activeConvId,
+        senderId: state.profile.id,
+        content: '',
+        msgType: 'audio',
+        mediaUrl: uploaded.url,
+        mediaName: uploaded.fileName,
+        mediaDuration: duration
+      });
+      if (!state.messages.some((m) => m.id === saved.id)) {
+        state.messages.push(saved);
+        renderMessages();
+      }
+      playSound('sent');
+    } catch (err) {
+      showToast('Erro ao enviar áudio', err.message, 'error');
+    }
+    return;
+  }
+
+  try {
+    if (timer) timer.textContent = '00:00';
+    await voiceRecorder.start((t) => {
+      if (timer) timer.textContent = t;
+    });
+    bar?.classList.remove('hidden');
+    btn?.classList.add('bg-rose-500', 'text-white', 'animate-pulse');
+  } catch (err) {
+    showToast('Microfone bloqueado', err.message, 'error');
+  }
+}
+
+// ================= NOVA CONVERSA & GRUPO =================
+let selectedGroupUsers = new Set();
+
+async function refreshUserSearch(query = '') {
+  const resultsEl = document.getElementById('user-search-results');
+  if (!resultsEl || !state.profile) return;
+
+  resultsEl.innerHTML = '<div class="text-xs text-gray-400 text-center py-4">Buscando usuários...</div>';
+  try {
+    const users = await searchUsers(query, state.profile.id);
+    if (users.length === 0) {
+      resultsEl.innerHTML = '<div class="text-xs text-gray-400 text-center py-4">Nenhum usuário encontrado. Peça para a pessoa criar conta no ZAPGRAM Pro!</div>';
+      return;
+    }
+
+    resultsEl.innerHTML = users.map((u) => {
+      const checked = selectedGroupUsers.has(u.id);
+      return `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${escapeHtml(u.avatar_color || 'from-teal-500 to-emerald-500')} flex items-center justify-center text-lg text-white flex-shrink-0">
+              ${escapeHtml(u.avatar_emoji || '👤')}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-gray-900 dark:text-white truncate">${escapeHtml(u.display_name)}</div>
+              <div class="text-xs text-gray-500 dark:text-slate-400 truncate">@${escapeHtml(u.username)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button data-group-pick="${escapeHtml(u.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${checked ? 'bg-teal-500 text-black border-teal-500' : 'border-gray-300 dark:border-white/20 text-gray-600 dark:text-slate-300'}">
+              ${checked ? '✓ Grupo' : '+ Grupo'}
+            </button>
+            <button data-dm-user="${escapeHtml(u.id)}" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-teal-500 to-emerald-400 text-black font-extrabold text-xs">
+              Conversar
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    resultsEl.querySelectorAll('[data-dm-user]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const convId = await startDirectConversation(btn.dataset.dmUser);
+          document.getElementById('modal-new-chat')?.classList.add('hidden');
+          await reloadConversations(convId);
+        } catch (err) {
+          showToast('Erro', err.message, 'error');
+        }
+      });
+    });
+
+    resultsEl.querySelectorAll('[data-group-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const uid = btn.dataset.groupPick;
+        if (selectedGroupUsers.has(uid)) selectedGroupUsers.delete(uid);
+        else selectedGroupUsers.add(uid);
+        refreshUserSearch(document.getElementById('search-users-input')?.value || '');
+      });
+    });
+  } catch (err) {
+    resultsEl.innerHTML = `<div class="text-xs text-rose-500 text-center py-4">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+// ================= EVENT LISTENERS =================
+function bindDomEvents() {
+  // ---- SETUP SUPABASE ----
+  document.getElementById('form-setup')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = document.getElementById('setup-url').value.trim();
+    const key = document.getElementById('setup-key').value.trim();
+    const status = document.getElementById('setup-status');
+    status.className = 'text-xs font-bold text-teal-400';
+    status.textContent = 'Testando conexão com o Supabase...';
+    status.classList.remove('hidden');
+
+    try {
+      const res = await testSupabaseConnection(url, key);
+      if (!res.ok) {
+        status.className = 'text-xs font-bold text-rose-400';
+        status.textContent = '❌ ' + res.error;
+        return;
+      }
+      saveSupabaseConfig(url, key);
+      resetSupabaseClient();
+      status.className = 'text-xs font-bold text-emerald-400';
+      status.textContent = '✅ Conectado ao banco de dados Supabase!';
+      setTimeout(() => showScreen('screen-auth'), 700);
+    } catch (err) {
+      status.className = 'text-xs font-bold text-rose-400';
+      status.textContent = '❌ Erro: ' + err.message;
+    }
+  });
+
+  // ---- AUTH (LOGIN / CADASTRO) ----
+  let authMode = 'login';
+  document.getElementById('tab-login')?.addEventListener('click', () => {
+    authMode = 'login';
+    document.getElementById('signup-fields')?.classList.add('hidden');
+    document.getElementById('btn-auth-submit').textContent = 'Entrar na Conta';
+    document.getElementById('tab-login').classList.add('bg-teal-500', 'text-black');
+    document.getElementById('tab-signup').classList.remove('bg-teal-500', 'text-black');
+  });
+
+  document.getElementById('tab-signup')?.addEventListener('click', () => {
+    authMode = 'signup';
+    document.getElementById('signup-fields')?.classList.remove('hidden');
+    document.getElementById('btn-auth-submit').textContent = 'Criar Conta Grátis';
+    document.getElementById('tab-signup').classList.add('bg-teal-500', 'text-black');
+    document.getElementById('tab-login').classList.remove('bg-teal-500', 'text-black');
+  });
+
+  document.getElementById('form-auth')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const msg = document.getElementById('auth-msg');
+    msg.classList.add('hidden');
+
+    try {
+      if (authMode === 'login') {
+        const data = await signInWithEmail(email, password);
+        await enterApp(data.session);
+      } else {
+        const displayName = document.getElementById('auth-name').value.trim();
+        const username = document.getElementById('auth-username').value.trim();
+        const avatarEmoji = document.getElementById('auth-emoji').value.trim() || '👤';
+        if (!displayName || !username) {
+          throw new Error('Preencha seu nome e @usuario.');
+        }
+        const data = await signUpWithEmail({ email, password, displayName, username, avatarEmoji });
+        if (data.session) {
+          await enterApp(data.session);
+        } else {
+          msg.className = 'text-xs font-bold text-emerald-400';
+          msg.textContent = '✅ Conta criada! Confirme seu e-mail (ou desative "Confirm email" no Supabase Auth para entrar direto).';
+          msg.classList.remove('hidden');
+        }
+      }
+    } catch (err) {
+      msg.className = 'text-xs font-bold text-rose-400';
+      msg.textContent = '❌ ' + (err.message || 'Erro ao autenticar');
+      msg.classList.remove('hidden');
+    }
+  });
+
+  document.getElementById('btn-reconfig-sb')?.addEventListener('click', () => {
+    const cfg = getSupabaseConfig();
+    document.getElementById('setup-url').value = cfg.url;
+    document.getElementById('setup-key').value = cfg.anonKey;
+    showScreen('screen-setup');
+  });
+
+  // ---- APP ACTIONS ----
+  document.getElementById('btn-theme')?.addEventListener('click', () => {
+    state.isDark = !state.isDark;
+    applyTheme();
+  });
+
+  document.getElementById('btn-pwa-install')?.addEventListener('click', async () => {
+    if (state.deferredPwaPrompt) {
+      state.deferredPwaPrompt.prompt();
+      await state.deferredPwaPrompt.userChoice;
+      state.deferredPwaPrompt = null;
+    }
+  });
+
+  document.getElementById('btn-logout')?.addEventListener('click', async () => {
+    teardownRealtime();
+    callManager.destroy();
+    await signOutUser();
+    state.session = null;
+    state.profile = null;
+    state.conversations = [];
+    state.activeConvId = null;
+    showScreen('screen-auth');
+  });
+
+  document.getElementById('search-chats')?.addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    renderConversationList();
+  });
+
+  document.getElementById('btn-back-mobile')?.addEventListener('click', () => {
+    document.getElementById('sidebar')?.classList.remove('hidden');
+    document.getElementById('chat-pane')?.classList.add('hidden');
+    document.getElementById('chat-pane')?.classList.remove('flex');
+  });
+
+  // ---- ENVIO DE MENSAGENS & MÍDIA ----
+  document.getElementById('btn-send')?.addEventListener('click', handleSendText);
+  const msgInput = document.getElementById('message-input');
+  msgInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendText();
+    }
+  });
+  msgInput?.addEventListener('input', () => {
+    emitTyping(true);
+    clearTimeout(state.typingTimeout);
+    state.typingTimeout = setTimeout(() => emitTyping(false), 1800);
+  });
+
+  document.getElementById('btn-image')?.addEventListener('click', () => document.getElementById('input-image')?.click());
+  document.getElementById('input-image')?.addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (f) handleImagePicked(f);
+  });
+
+  document.getElementById('btn-file')?.addEventListener('click', () => document.getElementById('input-file')?.click());
+  document.getElementById('input-file')?.addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (f) handleFilePicked(f);
+  });
+
+  document.getElementById('btn-mic')?.addEventListener('click', handleToggleVoiceRecording);
+  document.getElementById('btn-cancel-rec')?.addEventListener('click', () => {
+    voiceRecorder.cancel();
+    document.getElementById('recording-bar')?.classList.add('hidden');
+    document.getElementById('btn-mic')?.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
+  });
+
+  // ---- NOVA CONVERSA / GRUPO ----
+  document.getElementById('btn-new-chat')?.addEventListener('click', () => {
+    selectedGroupUsers.clear();
+    document.getElementById('modal-new-chat')?.classList.remove('hidden');
+    refreshUserSearch('');
+  });
+  document.getElementById('btn-close-new-chat')?.addEventListener('click', () => {
+    document.getElementById('modal-new-chat')?.classList.add('hidden');
+  });
+  document.getElementById('search-users-input')?.addEventListener('input', (e) => {
+    refreshUserSearch(e.target.value);
+  });
+  document.getElementById('btn-create-group')?.addEventListener('click', async () => {
+    const name = document.getElementById('group-name-input')?.value.trim();
+    if (!name || selectedGroupUsers.size === 0) {
+      showToast('Criar Grupo', 'Digite um nome e selecione ao menos 1 participante (+ Grupo).', 'info');
+      return;
+    }
+    try {
+      const convId = await startGroupConversation(name, '👨‍👩‍👧‍👦', Array.from(selectedGroupUsers));
+      document.getElementById('modal-new-chat')?.classList.add('hidden');
+      document.getElementById('group-name-input').value = '';
+      await reloadConversations(convId);
+      showToast('Grupo Criado!', name, 'success');
+    } catch (err) {
+      showToast('Erro', err.message, 'error');
+    }
+  });
+
+  // ---- CHAMADAS ----
+  document.getElementById('btn-start-call')?.addEventListener('click', () => {
+    const conv = state.conversations.find((c) => c.id === state.activeConvId);
+    callManager.startCall(conv);
+  });
+  document.getElementById('btn-accept-call')?.addEventListener('click', () => callManager.acceptIncomingCall());
+  document.getElementById('btn-reject-call')?.addEventListener('click', () => callManager.rejectIncomingCall());
+  document.getElementById('btn-end-call')?.addEventListener('click', () => callManager.endCall());
+  document.getElementById('btn-mute-call')?.addEventListener('click', (e) => callManager.toggleMute(e.currentTarget));
+
+  // ---- CONFIGURAÇÕES (PERFIL + CONVITE + TURN 4G/5G + NOTIFICAÇÕES) ----
+  document.getElementById('btn-settings')?.addEventListener('click', () => {
+    if (state.profile) {
+      document.getElementById('set-display-name').value = state.profile.display_name || '';
+      document.getElementById('set-emoji').value = state.profile.avatar_emoji || '👤';
+      document.getElementById('set-bio').value = state.profile.bio || '';
+    }
+    document.getElementById('set-turn-url').value = localStorage.getItem('zg_pro_turn_url') || '';
+    document.getElementById('set-turn-user').value = localStorage.getItem('zg_pro_turn_user') || '';
+    document.getElementById('set-turn-cred').value = localStorage.getItem('zg_pro_turn_cred') || '';
+    document.getElementById('modal-settings')?.classList.remove('hidden');
+  });
+  document.getElementById('btn-close-settings')?.addEventListener('click', () => {
+    document.getElementById('modal-settings')?.classList.add('hidden');
+  });
+
+  document.getElementById('btn-save-settings')?.addEventListener('click', async () => {
+    try {
+      const display_name = document.getElementById('set-display-name').value.trim();
+      const avatar_emoji = document.getElementById('set-emoji').value.trim() || '👤';
+      const bio = document.getElementById('set-bio').value.trim();
+      if (display_name && state.profile) {
+        state.profile = await updateMyProfile(state.profile.id, { display_name, avatar_emoji, bio });
+        renderMyProfileUI();
+      }
+      localStorage.setItem('zg_pro_turn_url', document.getElementById('set-turn-url').value.trim());
+      localStorage.setItem('zg_pro_turn_user', document.getElementById('set-turn-user').value.trim());
+      localStorage.setItem('zg_pro_turn_cred', document.getElementById('set-turn-cred').value.trim());
+      showToast('Salvo!', 'Perfil e configurações atualizados no banco.', 'success');
+      document.getElementById('modal-settings')?.classList.add('hidden');
+    } catch (err) {
+      showToast('Erro', err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-copy-invite')?.addEventListener('click', async () => {
+    const cfg = getSupabaseConfig();
+    const base = window.location.origin.startsWith('http')
+      ? window.location.origin + window.location.pathname
+      : 'https://ozielleite144.github.io/zapgram/';
+    const link = `${base}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.anonKey)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('Link Copiado!', 'Quem abrir já entra conectado ao seu servidor Supabase e cria a própria conta.', 'success');
+    } catch {
+      prompt('Copie o link de convite:', link);
+    }
+  });
+
+  document.getElementById('btn-enable-notif')?.addEventListener('click', async () => {
+    if (!('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    showToast('Notificações', perm === 'granted' ? 'Ativadas com sucesso! 🔔' : 'Permissão negada.', perm === 'granted' ? 'success' : 'error');
+  });
+
+  document.getElementById('btn-reset-sb')?.addEventListener('click', async () => {
+    if (!confirm('Desconectar deste servidor Supabase?')) return;
+    teardownRealtime();
+    callManager.destroy();
+    await signOutUser();
+    clearSupabaseConfig();
+    resetSupabaseClient();
+    showScreen('screen-setup');
+    document.getElementById('modal-settings')?.classList.add('hidden');
+  });
+
+  // ---- LIGHTBOX ----
+  document.getElementById('modal-lightbox')?.addEventListener('click', () => {
+    document.getElementById('modal-lightbox')?.classList.add('hidden');
+  });
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+  </script>
 </body>
 </html>
