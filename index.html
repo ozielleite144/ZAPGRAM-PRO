@@ -731,15 +731,31 @@ async function signOutUser() {
   await sb.auth.signOut();
 }
 
-async function loadMyProfile(userId) {
+async function loadMyProfile(userId, authUser = null) {
   const sb = getSupabase();
   const { data, error } = await sb
     .from('profiles')
     .select('*')
     .eq('id', userId)
-    .single();
+    .maybeSingle();
   if (error) throw error;
-  return data;
+  if (data) return data;
+
+  // Fallback automático: se o usuário foi criado antes de rodar o schema.sql, cria o perfil agora!
+  const email = authUser?.email || '';
+  const meta = authUser?.user_metadata || {};
+  const displayName = (meta.display_name || email.split('@')[0] || 'Usuário').trim();
+  const rawUser = (meta.username || email.split('@')[0] || 'user').toLowerCase().replace(/[^a-z0-9_]/g, '');
+  const username = (rawUser.length >= 3 ? rawUser : 'user_' + userId.slice(0, 6)) + '_' + userId.slice(0, 4);
+  const avatarEmoji = (meta.avatar_emoji || '👤').trim() || '👤';
+
+  const { data: created, error: insErr } = await sb
+    .from('profiles')
+    .upsert({ id: userId, username, display_name: displayName, avatar_emoji: avatarEmoji })
+    .select('*')
+    .single();
+  if (insErr) throw insErr;
+  return created;
 }
 
 async function updateMyProfile(userId, updates) {
@@ -1573,7 +1589,7 @@ async function boot() {
 async function enterApp(session) {
   try {
     state.session = session;
-    state.profile = await loadMyProfile(session.user.id);
+    state.profile = await loadMyProfile(session.user.id, session.user);
     showScreen('screen-app');
     renderMyProfileUI();
     await reloadConversations();
@@ -1581,7 +1597,17 @@ async function enterApp(session) {
     callManager.init(state.profile);
   } catch (err) {
     console.error('Erro ao iniciar app:', err);
-    showToast('Erro de Conexão', err.message || 'Verifique se executou o schema.sql no Supabase.', 'error');
+    const errText = err?.message || 'Verifique se executou o schema.sql no Supabase.';
+    const friendly = /profiles|relation|schema cache/i.test(errText)
+      ? 'As tabelas do banco ainda não existem no Supabase! Execute o arquivo schema.sql no SQL Editor.'
+      : errText;
+    showToast('Erro de Conexão', friendly, 'error');
+    const authMsg = document.getElementById('auth-msg');
+    if (authMsg) {
+      authMsg.className = 'text-xs font-bold text-rose-400';
+      authMsg.textContent = '❌ ' + friendly;
+      authMsg.classList.remove('hidden');
+    }
     showScreen('screen-auth');
   }
 }
