@@ -1,15 +1,14 @@
 {
-  "name": "ZAPGRAM - Mensagens & Chamadas",
-  "short_name": "ZAPGRAM",
-  "description": "Mensageiro híbrido ultrarrápido com áudio, chamadas de voz e criptografia E2EE.",
+  "name": "ZAPGRAM Pro - Mensagens & Chamadas",
+  "short_name": "ZAPGRAM Pro",
+  "description": "Mensageiro em tempo real com banco PostgreSQL, histórico offline, áudios, arquivos e chamadas WebRTC.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0a0d14",
+  "background_color": "#0a0e16",
   "theme_color": "#0f141c",
   "lang": "pt-BR",
-  "categories": ["communication", "social"],
   "icons": [
     {
       "src": "./icon-192.png",
