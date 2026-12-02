@@ -185,26 +185,43 @@ html:not(.dark) .zapgram-wallpaper {
         <div class="flex items-center gap-2.5 min-w-0">
           <div id="my-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center text-lg text-white shadow flex-shrink-0">👤</div>
           <div class="min-w-0">
-            <div id="my-name" class="font-extrabold text-sm text-gray-900 dark:text-white truncate">Carregando...</div>
+            <div class="flex items-center gap-1.5">
+              <div id="my-name" class="font-extrabold text-sm text-gray-900 dark:text-white truncate">Carregando...</div>
+              <span id="my-founder-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-black uppercase flex-shrink-0">👑 FUNDADOR</span>
+              <span id="my-vip-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-yellow-400/20 text-yellow-500 border border-yellow-400/30 font-black uppercase flex-shrink-0">⭐ VIP</span>
+            </div>
             <div id="my-username" class="text-[11px] font-mono text-teal-600 dark:text-teal-400 truncate">@usuario</div>
           </div>
         </div>
 
-        <div class="flex items-center gap-1">
-          <button id="btn-pwa-install" title="Instalar App no Celular" class="hidden p-2 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-sm transition">📲</button>
-          <button id="btn-theme" title="Trocar Tema" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-sm transition"><span id="theme-icon">🌙</span></button>
-          <button id="btn-settings" title="Perfil, Convite &amp; Configurações" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-sm transition">⚙️</button>
-          <button id="btn-logout" title="Sair da Conta" class="p-2 rounded-xl hover:bg-rose-500/15 text-rose-500 text-sm transition">🚪</button>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button id="btn-founder-panel" title="Painel Master do Fundador" class="hidden px-2 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-black text-[11px] shadow hover:opacity-95 transition">👑 Master</button>
+          <button id="btn-vip-store" title="Plano VIP &amp; ZapStars (Pix)" class="px-2 py-1.5 rounded-xl bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border border-yellow-500/30 font-extrabold text-[11px] hover:bg-yellow-500/25 transition">⭐</button>
+          <button id="btn-pwa-install" title="Instalar App no Celular" class="hidden p-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-sm transition">📲</button>
+          <button id="btn-theme" title="Trocar Tema" class="p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-sm transition"><span id="theme-icon">🌙</span></button>
+          <button id="btn-settings" title="Perfil, Convite &amp; Configurações" class="p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-sm transition">⚙️</button>
+          <button id="btn-logout" title="Sair da Conta" class="p-1.5 rounded-xl hover:bg-rose-500/15 text-rose-500 text-sm transition">🚪</button>
         </div>
       </header>
 
-      <!-- Busca + Botão Nova Conversa -->
+      <!-- Busca + Botões Nova Conversa & Explorar Canais -->
       <div class="p-3 space-y-2 border-b border-gray-200 dark:border-white/10">
-        <div class="flex items-center gap-2">
-          <input id="search-chats" type="text" placeholder="Buscar conversa ou @usuario..." class="flex-1 bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-teal-400">
+        <div class="flex items-center gap-1.5">
+          <input id="search-chats" type="text" placeholder="Buscar conversa, canal ou @usuario..." class="flex-1 min-w-0 bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-teal-400">
+          <button id="btn-explore" title="Explorar Canais Oficiais e Salas Públicas" class="px-2.5 py-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 font-bold text-xs whitespace-nowrap hover:bg-indigo-500/25 transition">
+            🌐
+          </button>
           <button id="btn-new-chat" class="px-3 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-400 text-black font-extrabold text-xs whitespace-nowrap shadow hover:opacity-95 transition">
             + Nova
           </button>
+        </div>
+
+        <!-- Abas Estilo Telegram -->
+        <div class="grid grid-cols-4 gap-1 text-[11px] font-bold">
+          <button data-folder="all" class="folder-btn py-1.5 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 transition">Todas</button>
+          <button data-folder="direct" class="folder-btn py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/5 transition">Privadas</button>
+          <button data-folder="group" class="folder-btn py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/5 transition">Grupos</button>
+          <button data-folder="channel" class="folder-btn py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/5 transition">Canais</button>
         </div>
       </div>
 
@@ -255,8 +272,13 @@ html:not(.dark) .zapgram-wallpaper {
           <button id="btn-cancel-rec" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30">Cancelar ✕</button>
         </div>
 
+        <!-- Aviso Somente Leitura para Seguidores em Canal Oficial -->
+        <div id="channel-readonly-bar" class="hidden p-3.5 bg-white/95 dark:bg-[#141923]/95 border-t border-gray-200 dark:border-white/10 text-center text-xs font-bold text-gray-500 dark:text-slate-400">
+          📢 Canal Oficial — Apenas administradores publicam mensagens neste canal.
+        </div>
+
         <!-- Rodapé de Envio -->
-        <footer class="p-3 bg-white/95 dark:bg-[#141923]/95 backdrop-blur border-t border-gray-200 dark:border-white/10 flex items-center gap-2">
+        <footer id="chat-input-footer" class="p-3 bg-white/95 dark:bg-[#141923]/95 backdrop-blur border-t border-gray-200 dark:border-white/10 flex items-center gap-2">
           <input id="input-image" type="file" accept="image/*" class="hidden">
           <input id="input-file" type="file" class="hidden">
 
@@ -271,6 +293,175 @@ html:not(.dark) .zapgram-wallpaper {
       </div>
     </main>
   </section>
+
+  <!-- ================= MODAL EXPLORAR CANAIS & SALAS PÚBLICAS ================= -->
+  <div id="modal-explore" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#141923] border border-gray-200 dark:border-white/10 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base">🌐 Explorar Canais &amp; Salas</h3>
+        <button id="btn-close-explore" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10">✕</button>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-slate-400">Siga canais oficiais de informações ou entre em salas públicas da comunidade ZAPGRAM.</p>
+      <div id="explore-list" class="max-h-80 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PLANO VIP & PIX (BANCO INTER) ================= -->
+  <div id="modal-vip" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#141923] border border-gray-200 dark:border-white/10 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base flex items-center gap-1.5"><span>⭐</span> ZAPGRAM VIP &amp; ZapStars</h3>
+        <button id="btn-close-vip" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 to-yellow-500/10 border border-yellow-500/30 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase font-bold text-yellow-600 dark:text-yellow-400">Seu Status &amp; Carteira</div>
+          <div id="vip-my-status" class="text-sm font-black mt-0.5">Plano Gratuito</div>
+        </div>
+        <div id="vip-my-stars" class="text-base font-black font-mono text-yellow-600 dark:text-yellow-400">1.000 ⭐</div>
+      </div>
+
+      <div id="vip-pix-section" class="space-y-3 text-center">
+        <div class="text-xs font-bold text-gray-700 dark:text-slate-200">
+          Assine o <strong>ZAPGRAM VIP</strong> (+ selo ⭐ + 1.000 ZapStars) por <span id="vip-price-label" class="text-emerald-500 font-black">R$ 19,90</span> via Pix:
+        </div>
+
+        <div id="vip-qr-wrap" class="hidden flex flex-col items-center gap-2 p-3 rounded-2xl bg-white text-black border border-gray-200">
+          <img id="vip-qr-img" src="" alt="QR Code Pix" class="w-48 h-48 rounded-lg">
+          <div id="vip-pix-receiver" class="text-[11px] font-bold text-gray-700">Recebedor: Oziel Leite</div>
+        </div>
+
+        <div id="vip-no-pix-msg" class="hidden p-3 rounded-xl bg-amber-500/15 text-amber-500 text-xs font-bold">
+          A chave Pix ainda não foi configurada pelo administrador.
+        </div>
+
+        <div id="vip-pix-actions" class="hidden space-y-2">
+          <button id="btn-copy-pix-code" type="button" class="w-full py-2.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-600 dark:text-teal-300 border border-teal-500/30 font-extrabold text-xs">
+            📋 Copiar Código Pix (Copia e Cola)
+          </button>
+          <input id="vip-proof-note" type="text" placeholder="Seu nome no comprovante Pix (opcional)" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs">
+          <button id="btn-confirm-pix-paid" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs uppercase shadow-lg">
+            ✅ Já fiz o Pix — Solicitar Liberação VIP
+          </button>
+        </div>
+      </div>
+
+      <div id="vip-my-orders" class="space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PAINEL MASTER DO FUNDADOR (EXCLUSIVO oziel144@gmail.com) ================= -->
+  <div id="modal-founder" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#141923] border border-amber-500/40 rounded-3xl max-w-2xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">👑</span>
+          <div>
+            <h3 class="font-black text-base text-amber-500">Painel Master do Fundador</h3>
+            <p class="text-[11px] text-gray-500 dark:text-slate-400">Acesso exclusivo autenticado no banco • Oziel Leite</p>
+          </div>
+        </div>
+        <button id="btn-close-founder" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10">✕</button>
+      </div>
+
+      <!-- Cards de Estatísticas -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-shrink-0 text-center">
+        <div class="p-2.5 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10">
+          <div id="stat-users" class="text-xl font-black text-teal-500">0</div>
+          <div class="text-[10px] font-bold text-gray-500 uppercase">Usuários</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10">
+          <div id="stat-vip" class="text-xl font-black text-amber-500">0</div>
+          <div class="text-[10px] font-bold text-gray-500 uppercase">Contas VIP</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10">
+          <div id="stat-msgs" class="text-xl font-black text-emerald-500">0</div>
+          <div class="text-[10px] font-bold text-gray-500 uppercase">Mensagens</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10">
+          <div id="stat-orders" class="text-xl font-black text-rose-500">0</div>
+          <div class="text-[10px] font-bold text-gray-500 uppercase">Pix Pendentes</div>
+        </div>
+      </div>
+
+      <!-- Abas do Painel Master -->
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-gray-100 dark:bg-[#0d1118] text-[11px] font-extrabold flex-shrink-0">
+        <button data-ftab="users" class="ftab-btn py-2 rounded-lg bg-amber-400 text-black">👥 Usuários</button>
+        <button data-ftab="channel" class="ftab-btn py-2 rounded-lg text-gray-500 dark:text-slate-300">📢 Canais</button>
+        <button data-ftab="orders" class="ftab-btn py-2 rounded-lg text-gray-500 dark:text-slate-300">💸 Pedidos Pix</button>
+        <button data-ftab="pix" class="ftab-btn py-2 rounded-lg text-gray-500 dark:text-slate-300">🏦 Pix Inter</button>
+      </div>
+
+      <!-- Conteúdo Rolável das Abas -->
+      <div class="flex-1 overflow-y-auto min-h-[220px] space-y-3">
+        <!-- Aba 1: Usuários -->
+        <div id="ftab-users" class="space-y-2"></div>
+
+        <!-- Aba 2: Criar Canal Oficial / Sala Pública -->
+        <div id="ftab-channel" class="hidden space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-teal-500/10 border border-teal-500/25 text-teal-700 dark:text-teal-300">
+            Crie <strong>Canais Oficiais</strong> (só você publica notícias/informações) ou <strong>Salas Públicas</strong> (todos conversam). Aparecem na aba 🌐 Explorar de todos os usuários!
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <div class="col-span-3">
+              <label class="block font-bold mb-1">Nome do Canal / Sala</label>
+              <input id="ch-name" type="text" placeholder="Ex: Novidades ZAPGRAM" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Emoji</label>
+              <input id="ch-emoji" type="text" value="📢" maxlength="4" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-2 py-2 text-center text-base">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Tipo</label>
+            <select id="ch-type" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2">
+              <option value="channel">📢 Canal Oficial (só você publica, seguidores leem)</option>
+              <option value="group">🌐 Sala Pública (comunidade aberta para todos conversarem)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Descrição</label>
+            <input id="ch-desc" type="text" placeholder="Sobre o que é este canal ou sala?" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2">
+          </div>
+          <button id="btn-create-channel" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-black uppercase shadow">
+            🚀 Publicar Canal / Sala Oficial
+          </button>
+        </div>
+
+        <!-- Aba 3: Pedidos Pix -->
+        <div id="ftab-orders" class="hidden space-y-2"></div>
+
+        <!-- Aba 4: Configurar Chave Pix Banco Inter -->
+        <div id="ftab-pix" class="hidden space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300">
+            🏦 Cadastre sua <strong>chave Pix do Banco Inter</strong> (CPF, e-mail, celular ou chave aleatória). O ZAPGRAM Pro gera automaticamente o QR Code Pix e Copia e Cola com <strong>taxa R$ 0,00</strong>!
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Sua Chave Pix (Banco Inter)</label>
+            <input id="f-pix-key" type="text" placeholder="Ex: oziel144@gmail.com ou CPF ou chave aleatória" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 font-mono">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Nome do Titular</label>
+              <input id="f-pix-name" type="text" value="Oziel Leite" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Cidade</label>
+              <input id="f-pix-city" type="text" value="GOIANIA" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Valor do Plano VIP (R$)</label>
+            <input id="f-vip-price" type="text" value="19.90" class="w-full bg-gray-100 dark:bg-[#0d1118] border border-gray-200 dark:border-white/10 rounded-xl px-3 py-2 font-mono">
+          </div>
+          <button id="btn-save-pix" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black uppercase shadow">
+            💾 Salvar Chave Pix do Banco Inter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= MODAL NOVA CONVERSA / CRIAR GRUPO ================= -->
   <div id="modal-new-chat" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -636,6 +827,80 @@ function notifyDesktop(title, body) {
   }
 }
 
+// ---- js/pix.js ----
+// ============================================================================
+// GERADOR REAL DE CÓDIGO PIX (EMV BR CODE PADRÃO BANCO CENTRAL + CRC16)
+// Funciona em Banco Inter, Nubank, Itaú, BB, Caixa, Bradesco e qualquer banco!
+// ============================================================================
+
+function pixField(id, value) {
+  const str = String(value || '');
+  const len = String(str.length).padStart(2, '0');
+  return id + len + str;
+}
+
+function normalizeAscii(str, maxLen) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9 .\-]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function crc16Ccitt(payload) {
+  let crc = 0xffff;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) {
+        crc = ((crc << 1) ^ 0x1021) & 0xffff;
+      } else {
+        crc = (crc << 1) & 0xffff;
+      }
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function generatePixPayload({ pixKey, receiverName = 'Oziel Leite', city = 'BRASIL', amount = 19.90, txid = 'ZAPGRAMVIP' }) {
+  const key = String(pixKey || '').trim();
+  if (!key) return '';
+
+  const name = normalizeAscii(receiverName, 25) || 'ZAPGRAM';
+  const cityClean = normalizeAscii(city, 15).toUpperCase() || 'BRASIL';
+  const txClean = normalizeAscii(txid, 25).replace(/\s+/g, '') || 'ZAPGRAM';
+  const numAmount = Number(String(amount).replace(',', '.'));
+
+  const merchantAccount =
+    pixField('00', 'br.gov.bcb.pix') +
+    pixField('01', key);
+
+  let payload =
+    pixField('00', '01') +
+    pixField('26', merchantAccount) +
+    pixField('52', '0000') +
+    pixField('53', '986');
+
+  if (!isNaN(numAmount) && numAmount > 0) {
+    payload += pixField('54', numAmount.toFixed(2));
+  }
+
+  payload +=
+    pixField('58', 'BR') +
+    pixField('59', name) +
+    pixField('60', cityClean) +
+    pixField('62', pixField('05', txClean)) +
+    '6304';
+
+  return payload + crc16Ccitt(payload);
+}
+
+function getPixQrImageUrl(pixCode) {
+  if (!pixCode) return '';
+  return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(pixCode);
+}
+
 // ---- js/supabase-client.js ----
 // ============================================================================
 // CLIENTE OFICIAL SUPABASE V2 — ZAPGRAM PRO
@@ -949,7 +1214,7 @@ async function fetchMyConversations(myUserId) {
   // 1. Buscar conversas onde sou membro
   const { data: memberships, error: memErr } = await sb
     .from('conversation_members')
-    .select('conversation_id, last_read_at, role, conversations(id, type, name, avatar_emoji, updated_at)')
+    .select('conversation_id, last_read_at, role, conversations(id, type, name, avatar_emoji, description, is_public, updated_at)')
     .eq('user_id', myUserId);
 
   if (memErr) throw memErr;
@@ -1006,11 +1271,20 @@ async function fetchMyConversations(myUserId) {
       return {
         id: conv.id,
         type: conv.type,
-        name: conv.type === 'group' ? (conv.name || 'Grupo ZAPGRAM') : (otherPeer?.display_name || 'Contato'),
+        myRole: m.role || 'member',
+        isPublic: Boolean(conv.is_public),
+        description: conv.description || '',
+        name: conv.type === 'direct'
+          ? (otherPeer?.display_name || 'Contato')
+          : (conv.name || (conv.type === 'channel' ? 'Canal ZAPGRAM' : 'Grupo ZAPGRAM')),
         username: otherPeer?.username || null,
         peerId: otherPeer?.id || null,
-        avatarEmoji: conv.type === 'group' ? (conv.avatar_emoji || '👨‍👩‍👧‍👦') : (otherPeer?.avatar_emoji || '👤'),
-        avatarColor: otherPeer?.avatar_color || 'from-teal-500 to-emerald-500',
+        avatarEmoji: conv.type === 'direct'
+          ? (otherPeer?.avatar_emoji || '👤')
+          : (conv.avatar_emoji || (conv.type === 'channel' ? '📢' : '👨‍👩‍👧‍👦')),
+        avatarColor: conv.type === 'channel'
+          ? 'from-amber-500 to-orange-500'
+          : (otherPeer?.avatar_color || 'from-teal-500 to-emerald-500'),
         members,
         lastMessage: lastMsgByConv.get(conv.id) || null,
         unread: unreadByConv.get(conv.id) || 0,
@@ -1084,6 +1358,117 @@ async function startGroupConversation(name, emoji, memberIds) {
   });
   if (error) throw error;
   return data;
+}
+
+// ---- js/founder.js ----
+// ============================================================================
+// PAINEL DO FUNDADOR, CANAIS PÚBLICOS & ASSINATURA VIP PIX — ZAPGRAM PRO
+// ============================================================================
+
+async function fetchAppSettings() {
+  const sb = getSupabase();
+  const { data, error } = await sb.from('app_settings').select('key, value');
+  if (error) return { pix_key: '', pix_receiver_name: 'Oziel Leite', pix_city: 'GOIANIA', vip_price_brl: '19.90' };
+  const map = { pix_key: '', pix_receiver_name: 'Oziel Leite', pix_city: 'GOIANIA', vip_price_brl: '19.90' };
+  (data || []).forEach((r) => { map[r.key] = r.value; });
+  return map;
+}
+
+async function fetchPublicChannelsAndRooms() {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('conversations')
+    .select('id, type, name, avatar_emoji, description, updated_at')
+    .eq('is_public', true)
+    .order('updated_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return data || [];
+}
+
+async function joinPublicConversation(convId) {
+  const sb = getSupabase();
+  const { error } = await sb.rpc('join_public_conversation', { conv_id: convId });
+  if (error) throw error;
+}
+
+async function createPublicChannel({ name, emoji, description, type = 'channel' }) {
+  const sb = getSupabase();
+  const { data, error } = await sb.rpc('create_public_channel', {
+    channel_name: name,
+    channel_emoji: emoji || (type === 'channel' ? '📢' : '🌐'),
+    channel_desc: description || '',
+    channel_type: type
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function submitVipPixOrder({ userId, orderType = 'vip', amountBrl = 19.90, starsAmount = 0, proofNote = '' }) {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('vip_orders')
+    .insert({
+      user_id: userId,
+      order_type: orderType,
+      amount_brl: amountBrl,
+      stars_amount: starsAmount,
+      proof_note: proofNote.trim(),
+      status: 'pending'
+    })
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function fetchMyOrders(userId) {
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from('vip_orders')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(10);
+  if (error) return [];
+  return data || [];
+}
+
+async function fetchFounderDashboard() {
+  const sb = getSupabase();
+  const { data, error } = await sb.rpc('founder_get_dashboard');
+  if (error) throw error;
+  return data;
+}
+
+async function founderUpdateUser(targetUserId, newPlan, newStars) {
+  const sb = getSupabase();
+  const { error } = await sb.rpc('founder_update_user', {
+    target_user_id: targetUserId,
+    new_plan: newPlan,
+    new_stars: newStars
+  });
+  if (error) throw error;
+}
+
+async function founderReviewOrder(orderId, decision) {
+  const sb = getSupabase();
+  const { error } = await sb.rpc('founder_review_order', {
+    target_order_id: orderId,
+    decision
+  });
+  if (error) throw error;
+}
+
+async function founderSavePixSettings({ pixKey, receiverName, city, vipPrice }) {
+  const sb = getSupabase();
+  const { error } = await sb.rpc('founder_save_pix_settings', {
+    p_pix_key: pixKey,
+    p_receiver_name: receiverName,
+    p_city: city,
+    p_vip_price: vipPrice
+  });
+  if (error) throw error;
 }
 
 // ---- js/calls.js ----
@@ -1494,6 +1879,8 @@ class CallManager {
 
 
 
+
+
 // ================= ESTADO DA APLICAÇÃO =================
 const state = {
   session: null,
@@ -1508,6 +1895,9 @@ const state = {
   typingChannel: null,
   typingTimeout: null,
   searchQuery: '',
+  activeFolder: 'all',
+  currentPixCode: '',
+  currentVipPrice: 19.90,
   isDark: localStorage.getItem('zg_pro_theme') !== 'light',
   deferredPwaPrompt: null
 };
@@ -1615,9 +2005,14 @@ async function enterApp(session) {
 // ================= PERFIL DO USUÁRIO =================
 function renderMyProfileUI() {
   if (!state.profile) return;
-  document.getElementById('my-avatar').textContent = state.profile.avatar_emoji || '👤';
+  const isFounder = Boolean(state.profile.is_founder);
+  const isVip = state.profile.plan === 'vip';
+  document.getElementById('my-avatar').textContent = state.profile.avatar_emoji || (isFounder ? '👑' : '👤');
   document.getElementById('my-name').textContent = state.profile.display_name;
   document.getElementById('my-username').textContent = '@' + state.profile.username;
+  document.getElementById('my-founder-badge')?.classList.toggle('hidden', !isFounder);
+  document.getElementById('btn-founder-panel')?.classList.toggle('hidden', !isFounder);
+  document.getElementById('my-vip-badge')?.classList.toggle('hidden', isFounder || !isVip);
 }
 
 // ================= CONVERSAS & MENSAGENS =================
@@ -1645,6 +2040,8 @@ function renderConversationList() {
 
   const q = state.searchQuery.trim().toLowerCase();
   const filtered = state.conversations.filter((c) => {
+    const matchesFolder = state.activeFolder === 'all' || c.type === state.activeFolder;
+    if (!matchesFolder) return false;
     if (!q) return true;
     return c.name.toLowerCase().includes(q) || (c.username && c.username.toLowerCase().includes(q));
   });
@@ -1758,8 +2155,10 @@ function updateActiveHeader() {
   let statusText = '';
   if (typingName) {
     statusText = `${typingName} está digitando...`;
+  } else if (conv.type === 'channel') {
+    statusText = `📢 Canal Oficial • ${conv.members.length} inscrito(s)`;
   } else if (conv.type === 'group') {
-    statusText = `${conv.members.length} participantes • banco sincronizado`;
+    statusText = `${conv.members.length} participantes • ${conv.isPublic ? 'sala pública' : 'grupo privado'}`;
   } else if (isOnline) {
     statusText = 'online agora • @' + (conv.username || '');
   } else {
@@ -1772,6 +2171,11 @@ function updateActiveHeader() {
 
   // Botão de chamada só para conversa direta 1-a-1
   document.getElementById('btn-start-call')?.classList.toggle('hidden', conv.type !== 'direct');
+
+  // Em Canal Oficial, apenas Fundador ou owner pode publicar
+  const canPost = conv.type !== 'channel' || Boolean(state.profile?.is_founder) || conv.myRole === 'owner';
+  document.getElementById('chat-input-footer')?.classList.toggle('hidden', !canPost);
+  document.getElementById('channel-readonly-bar')?.classList.toggle('hidden', canPost);
 }
 
 function renderMessages() {
@@ -2447,6 +2851,319 @@ function bindDomEvents() {
   document.getElementById('modal-lightbox')?.addEventListener('click', () => {
     document.getElementById('modal-lightbox')?.classList.add('hidden');
   });
+
+  // ---- ABAS ESTILO TELEGRAM ----
+  document.querySelectorAll('.folder-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeFolder = btn.dataset.folder;
+      document.querySelectorAll('.folder-btn').forEach((b) => {
+        const active = b.dataset.folder === state.activeFolder;
+        b.className = active
+          ? 'folder-btn py-1.5 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 transition'
+          : 'folder-btn py-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/5 transition';
+      });
+      renderConversationList();
+    });
+  });
+
+  // ---- EXPLORAR CANAIS & SALAS PÚBLICAS ----
+  document.getElementById('btn-explore')?.addEventListener('click', openExploreModal);
+  document.getElementById('btn-close-explore')?.addEventListener('click', () => {
+    document.getElementById('modal-explore')?.classList.add('hidden');
+  });
+
+  // ---- PLANO VIP & PIX (BANCO INTER) ----
+  document.getElementById('btn-vip-store')?.addEventListener('click', openVipModal);
+  document.getElementById('btn-close-vip')?.addEventListener('click', () => {
+    document.getElementById('modal-vip')?.classList.add('hidden');
+  });
+  document.getElementById('btn-copy-pix-code')?.addEventListener('click', async () => {
+    if (!state.currentPixCode) return;
+    try {
+      await navigator.clipboard.writeText(state.currentPixCode);
+      showToast('Código Pix Copiado!', 'Cole no app do seu banco (Pix Copia e Cola) para pagar.', 'success');
+    } catch {
+      prompt('Copie o código Pix:', state.currentPixCode);
+    }
+  });
+  document.getElementById('btn-confirm-pix-paid')?.addEventListener('click', async () => {
+    if (!state.profile) return;
+    try {
+      const note = document.getElementById('vip-proof-note')?.value || '';
+      await submitVipPixOrder({
+        userId: state.profile.id,
+        orderType: 'vip',
+        amountBrl: state.currentVipPrice,
+        starsAmount: 1000,
+        proofNote: note
+      });
+      document.getElementById('vip-proof-note').value = '';
+      showToast('Pedido Enviado!', 'Assim que o Pix cair, o administrador aprova seu VIP em 1 clique!', 'success');
+      await openVipModal();
+    } catch (err) {
+      showToast('Erro ao registrar pedido', err.message, 'error');
+    }
+  });
+
+  // ---- PAINEL MASTER DO FUNDADOR (EXCLUSIVO oziel144@gmail.com) ----
+  document.getElementById('btn-founder-panel')?.addEventListener('click', openFounderModal);
+  document.getElementById('btn-close-founder')?.addEventListener('click', () => {
+    document.getElementById('modal-founder')?.classList.add('hidden');
+  });
+
+  document.querySelectorAll('.ftab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.ftab;
+      document.querySelectorAll('.ftab-btn').forEach((b) => {
+        const active = b.dataset.ftab === tab;
+        b.className = active
+          ? 'ftab-btn py-2 rounded-lg bg-amber-400 text-black'
+          : 'ftab-btn py-2 rounded-lg text-gray-500 dark:text-slate-300';
+      });
+      ['users', 'channel', 'orders', 'pix'].forEach((t) => {
+        document.getElementById('ftab-' + t)?.classList.toggle('hidden', t !== tab);
+      });
+    });
+  });
+
+  document.getElementById('btn-create-channel')?.addEventListener('click', async () => {
+    const name = document.getElementById('ch-name')?.value.trim();
+    const emoji = document.getElementById('ch-emoji')?.value.trim();
+    const type = document.getElementById('ch-type')?.value || 'channel';
+    const description = document.getElementById('ch-desc')?.value.trim() || '';
+    if (!name || name.length < 2) {
+      showToast('Nome obrigatório', 'Informe o nome do canal ou sala pública.', 'error');
+      return;
+    }
+    try {
+      const convId = await createPublicChannel({ name, emoji, description, type });
+      document.getElementById('ch-name').value = '';
+      document.getElementById('ch-desc').value = '';
+      document.getElementById('modal-founder')?.classList.add('hidden');
+      await reloadConversations(convId);
+      showToast('Publicado!', `${name} já está disponível para todos em 🌐 Explorar.`, 'success');
+    } catch (err) {
+      showToast('Erro', err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-save-pix')?.addEventListener('click', async () => {
+    try {
+      await founderSavePixSettings({
+        pixKey: document.getElementById('f-pix-key')?.value || '',
+        receiverName: document.getElementById('f-pix-name')?.value || 'Oziel Leite',
+        city: document.getElementById('f-pix-city')?.value || 'GOIANIA',
+        vipPrice: document.getElementById('f-vip-price')?.value || '19.90'
+      });
+      showToast('Pix Salvo!', 'QR Code Pix do Banco Inter atualizado para todos os usuários.', 'success');
+    } catch (err) {
+      showToast('Erro ao salvar Pix', err.message, 'error');
+    }
+  });
+}
+
+// ================= EXPLORAR CANAIS & SALAS =================
+async function openExploreModal() {
+  const modal = document.getElementById('modal-explore');
+  const listEl = document.getElementById('explore-list');
+  modal?.classList.remove('hidden');
+  listEl.innerHTML = '<div class="text-xs text-gray-400 text-center py-6">Carregando canais e salas...</div>';
+
+  try {
+    const items = await fetchPublicChannelsAndRooms();
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="text-xs text-gray-400 text-center py-6">Nenhum canal oficial ou sala pública criada ainda.</div>';
+      return;
+    }
+    const joinedIds = new Set(state.conversations.map((c) => c.id));
+    listEl.innerHTML = items.map((item) => {
+      const joined = joinedIds.has(item.id);
+      const badge = item.type === 'channel' ? '📢 Canal Oficial' : '🌐 Sala Pública';
+      return `
+        <div class="p-3 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-tr ${item.type === 'channel' ? 'from-amber-500 to-orange-500' : 'from-indigo-500 to-teal-500'} flex items-center justify-center text-xl text-white flex-shrink-0">
+              ${escapeHtml(item.avatar_emoji || '📢')}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[10px] font-bold text-teal-600 dark:text-teal-400">${badge}</div>
+              ${item.description ? `<div class="text-[11px] text-gray-500 dark:text-slate-400 truncate">${escapeHtml(item.description)}</div>` : ''}
+            </div>
+          </div>
+          <button data-join-conv="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold flex-shrink-0 ${
+            joined ? 'bg-gray-200 dark:bg-white/10 text-gray-700 dark:text-slate-200' : 'bg-gradient-to-r from-teal-500 to-emerald-400 text-black'
+          }">
+            ${joined ? 'Abrir' : 'Entrar'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-join-conv]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const cid = btn.dataset.joinConv;
+          if (!joinedIds.has(cid)) {
+            await joinPublicConversation(cid);
+          }
+          modal?.classList.add('hidden');
+          await reloadConversations(cid);
+        } catch (err) {
+          showToast('Erro', err.message, 'error');
+        }
+      });
+    });
+  } catch (err) {
+    listEl.innerHTML = `<div class="text-xs text-rose-500 text-center py-6">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+// ================= MODAL VIP & PIX (USUÁRIOS) =================
+async function openVipModal() {
+  if (!state.profile) return;
+  document.getElementById('modal-vip')?.classList.remove('hidden');
+
+  const isVip = state.profile.plan === 'vip';
+  document.getElementById('vip-my-status').textContent = state.profile.is_founder
+    ? '👑 Fundador Vitalício'
+    : (isVip ? '⭐ Plano VIP Ativo' : 'Plano Gratuito');
+  document.getElementById('vip-my-stars').textContent = Number(state.profile.stars_balance || 0).toLocaleString('pt-BR') + ' ⭐';
+
+  const settings = await fetchAppSettings();
+  const priceNum = Number(String(settings.vip_price_brl || '19.90').replace(',', '.')) || 19.90;
+  state.currentVipPrice = priceNum;
+  document.getElementById('vip-price-label').textContent = 'R$ ' + priceNum.toFixed(2).replace('.', ',');
+
+  if (settings.pix_key) {
+    const code = generatePixPayload({
+      pixKey: settings.pix_key,
+      receiverName: settings.pix_receiver_name || 'Oziel Leite',
+      city: settings.pix_city || 'GOIANIA',
+      amount: priceNum,
+      txid: 'ZG' + state.profile.username.slice(0, 12).toUpperCase()
+    });
+    state.currentPixCode = code;
+    document.getElementById('vip-qr-img').src = getPixQrImageUrl(code);
+    document.getElementById('vip-pix-receiver').textContent = `Recebedor: ${settings.pix_receiver_name || 'Oziel Leite'} • Pix Direto`;
+    document.getElementById('vip-qr-wrap')?.classList.remove('hidden');
+    document.getElementById('vip-pix-actions')?.classList.remove('hidden');
+    document.getElementById('vip-no-pix-msg')?.classList.add('hidden');
+  } else {
+    state.currentPixCode = '';
+    document.getElementById('vip-qr-wrap')?.classList.add('hidden');
+    document.getElementById('vip-pix-actions')?.classList.add('hidden');
+    document.getElementById('vip-no-pix-msg')?.classList.remove('hidden');
+  }
+
+  const orders = await fetchMyOrders(state.profile.id);
+  const ordersEl = document.getElementById('vip-my-orders');
+  if (orders.length > 0) {
+    ordersEl.innerHTML = '<div class="font-bold text-gray-500 pt-2">Seus pedidos recentes:</div>' + orders.map((o) => {
+      const badge = o.status === 'approved' ? '✅ Aprovado' : (o.status === 'rejected' ? '❌ Recusado' : '⏳ Aguardando aprovação');
+      return `<div class="p-2 rounded-xl bg-gray-100 dark:bg-white/5 flex justify-between"><span>VIP R$ ${Number(o.amount_brl).toFixed(2).replace('.', ',')}</span><span class="font-bold">${badge}</span></div>`;
+    }).join('');
+  } else {
+    ordersEl.innerHTML = '';
+  }
+}
+
+// ================= PAINEL MASTER DO FUNDADOR =================
+async function openFounderModal() {
+  if (!state.profile?.is_founder) return;
+  document.getElementById('modal-founder')?.classList.remove('hidden');
+
+  try {
+    const [dash, settings] = await Promise.all([fetchFounderDashboard(), fetchAppSettings()]);
+    document.getElementById('stat-users').textContent = dash.stats.total_users;
+    document.getElementById('stat-vip').textContent = dash.stats.total_vip;
+    document.getElementById('stat-msgs').textContent = dash.stats.total_messages;
+    document.getElementById('stat-orders').textContent = dash.stats.pending_orders;
+
+    document.getElementById('f-pix-key').value = settings.pix_key || '';
+    document.getElementById('f-pix-name').value = settings.pix_receiver_name || 'Oziel Leite';
+    document.getElementById('f-pix-city').value = settings.pix_city || 'GOIANIA';
+    document.getElementById('f-vip-price').value = settings.vip_price_brl || '19.90';
+
+    // Lista de usuários
+    const usersEl = document.getElementById('ftab-users');
+    usersEl.innerHTML = (dash.users || []).map((u) => `
+      <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl">${escapeHtml(u.avatar_emoji || '👤')}</span>
+          <div class="min-w-0">
+            <div class="font-bold truncate">${escapeHtml(u.display_name)} ${u.is_founder ? '👑' : (u.plan === 'vip' ? '⭐' : '')}</div>
+            <div class="text-[11px] text-gray-500 font-mono">@${escapeHtml(u.username)} • ${Number(u.stars_balance || 0).toLocaleString('pt-BR')} ⭐</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-toggle-vip="${escapeHtml(u.id)}" data-cur-plan="${escapeHtml(u.plan)}" data-cur-stars="${Number(u.stars_balance || 0)}" class="px-2.5 py-1 rounded-lg font-bold ${u.plan === 'vip' ? 'bg-amber-400 text-black' : 'bg-gray-200 dark:bg-white/10'}">
+            ${u.plan === 'vip' ? '⭐ VIP Ativo' : 'Dar VIP'}
+          </button>
+          <button data-add-stars="${escapeHtml(u.id)}" data-cur-plan="${escapeHtml(u.plan)}" data-cur-stars="${Number(u.stars_balance || 0)}" class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-600 dark:text-teal-300 font-bold">
+            +1.000 ⭐
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    usersEl.querySelectorAll('[data-toggle-vip]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const nextPlan = btn.dataset.curPlan === 'vip' ? 'free' : 'vip';
+        await founderUpdateUser(btn.dataset.toggleVip, nextPlan, Number(btn.dataset.curStars));
+        showToast('Atualizado!', `Plano alterado para ${nextPlan.toUpperCase()}.`, 'success');
+        openFounderModal();
+      });
+    });
+
+    usersEl.querySelectorAll('[data-add-stars]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const nextStars = Number(btn.dataset.curStars) + 1000;
+        await founderUpdateUser(btn.dataset.addStars, btn.dataset.curPlan, nextStars);
+        showToast('ZapStars Creditados!', '+1.000 ⭐ enviados na conta.', 'success');
+        openFounderModal();
+      });
+    });
+
+    // Lista de pedidos Pix
+    const ordersEl = document.getElementById('ftab-orders');
+    if (!dash.orders || dash.orders.length === 0) {
+      ordersEl.innerHTML = '<div class="text-xs text-gray-400 text-center py-8">Nenhum pedido Pix recebido ainda.</div>';
+    } else {
+      ordersEl.innerHTML = dash.orders.map((o) => `
+        <div class="p-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${escapeHtml(o.user_name)} <span class="text-gray-400 font-mono">@${escapeHtml(o.username)}</span></div>
+            <div class="text-[11px] text-gray-500">VIP • R$ ${Number(o.amount_brl).toFixed(2).replace('.', ',')} ${o.proof_note ? '• Comprovante: ' + escapeHtml(o.proof_note) : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${o.status === 'pending' ? `
+              <button data-order-approve="${escapeHtml(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white font-bold">✅ Aprovar</button>
+              <button data-order-reject="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-500 font-bold">✕</button>
+            ` : `<span class="font-bold ${o.status === 'approved' ? 'text-emerald-500' : 'text-rose-500'}">${o.status === 'approved' ? '✅ Aprovado' : '❌ Recusado'}</span>`}
+          </div>
+        </div>
+      `).join('');
+
+      ordersEl.querySelectorAll('[data-order-approve]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await founderReviewOrder(btn.dataset.orderApprove, 'approved');
+          showToast('VIP Liberado!', 'Usuário promovido para VIP + 1.000 ⭐!', 'success');
+          openFounderModal();
+        });
+      });
+
+      ordersEl.querySelectorAll('[data-order-reject]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await founderReviewOrder(btn.dataset.orderReject, 'rejected');
+          showToast('Pedido Recusado', '', 'info');
+          openFounderModal();
+        });
+      });
+    }
+  } catch (err) {
+    showToast('Erro no Painel Master', err.message, 'error');
+  }
 }
 
 window.addEventListener('DOMContentLoaded', boot);
