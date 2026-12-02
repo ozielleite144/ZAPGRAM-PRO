@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#0a0d14" />
+    </linearGradient>
+    <linearGradient id="zapgramBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00d2d3" />
+      <stop offset="45%" stop-color="#229ED9" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="zapgramGreenMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#25D366" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="zapgramGreenDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#128C7E" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <g transform="translate(36, 36) scale(4.4)">
+    <path d="M 50 11 C 27.5 11 9 29 9 50.5 C 9 58.2 11.3 65.5 15.3 71.7 L 10 90 L 29 85 C 35.1 88.6 42.3 90.6 50 90.6 C 72.5 90.6 91 72.6 91 50.5 C 91 29 72.5 11 50 11 Z" fill="url(#zapgramBlueGrad)" />
+    <g transform="translate(3, 1)">
+      <path d="M 29 48 L 73 29 L 58 72 L 47 57 Z" fill="url(#zapgramGreenMain)" />
+      <path d="M 47 57 L 54 67 L 58 72 L 52 54 Z" fill="url(#zapgramGreenDark)" />
+      <path d="M 73 29 L 47 57 L 41 53 Z" fill="#34d399" />
+    </g>
+  </g>
+</svg>
